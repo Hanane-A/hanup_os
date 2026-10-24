@@ -24,7 +24,9 @@ export default function LoginPage() {
       setError(error.message);
       return;
     }
-    router.push("/");
+    const next = new URLSearchParams(window.location.search).get("next");
+    const dest = next && next.startsWith("/") && !next.startsWith("//") ? next : "/";
+    router.push(dest);
     router.refresh();
   }
 

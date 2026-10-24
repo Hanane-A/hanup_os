@@ -9,6 +9,7 @@ const items = [
   { href: "/planning", label: "Mon planning" },
   { href: "/planifier", label: "Planifier ma semaine" },
   { href: "/taches", label: "Mes tâches" },
+  { href: "/objectifs", label: "Objectifs" },
   { href: "/bilan", label: "Mon bilan du jour" },
   { href: "/crm", label: "CRM commercial" },
   { href: "/performance", label: "Performance" },
@@ -20,7 +21,7 @@ export default function Nav({ workspaceName }: { workspaceName: string | null })
   const pathname = usePathname();
   const router = useRouter();
 
-  if (pathname.startsWith("/login") || pathname.startsWith("/onboarding")) return null;
+  if (pathname.startsWith("/login") || pathname.startsWith("/onboarding") || pathname.startsWith("/invitation")) return null;
 
   async function signOut() {
     await createClient().auth.signOut();

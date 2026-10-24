@@ -75,7 +75,9 @@ export default function SaveDraftButton({
         task_id: b.taskId,
         scheduled_start: new Date(b.start).toISOString(),
         scheduled_end: new Date(b.end).toISOString(),
-        placement_reason: "Placé par le moteur v" + plan.engineVersion,
+        placement_reason: b.preserved
+          ? "Conservé lors de la régénération"
+          : "Placé par le moteur v" + plan.engineVersion,
       }))
     );
     if (e3) {

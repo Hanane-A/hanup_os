@@ -1,6 +1,8 @@
 ﻿import { createClient } from "@/lib/supabase/server";
 import TaskForm from "@/components/taches/TaskForm";
 import TaskStatusSelect from "@/components/taches/TaskStatusSelect";
+import { formatWhen } from "@/lib/format";
+import { isMissingRelation } from "@/lib/supabase/errors";
 import { priorityLabel } from "@/lib/tasks";
 
 export default async function TachesPage() {
@@ -8,17 +10,17 @@ export default async function TachesPage() {
   const {
     data: { user },
   } = await supabase.auth.getUser();
-  const { data: workspace } = await supabase
+  const { data } = await supabase
     .from("workspaces")
-    .select("id")
+    .select("id, timezone")
     .limit(1)
     .maybeSingle();
-
+  const workspace = data as { id: string; timezone: string } | null;
   if (!user || !workspace) {
     return <p>Aucun workspace trouvé.</p>;
   }
 
-  const [{ data: tasks }, { data: projects }, { data: categories }] =
+  const [{ data: tasks }, { data: projects }, { data: categories }, eventsRes] =
     await Promise.all([
       supabase
         .from("tasks")
@@ -32,6 +34,11 @@ export default async function TachesPage() {
         .neq("status", "archived")
         .order("name"),
       supabase.from("categories").select("id, name").order("name"),
+      supabase
+        .from("task_events")
+        .select("id, task_id, event_type, created_at, new_value")
+        .order("created_at", { ascending: false })
+        .limit(15),
     ]);
 
   const taskList = tasks ?? [];
@@ -105,6 +112,23 @@ export default async function TachesPage() {
           </h2>
           <ul className="divide-y rounded border border-gray-200 bg-white opacity-70">
             {closedTasks.map(renderTask)}
+          </ul>
+        </section>
+      )}
+      {!isMissingRelation(eventsRes.error) && (eventsRes.data ?? []).length > 0 && (
+        <section className="space-y-3">
+          <h2 className="text-lg font-semibold">Historique récent</h2>
+          <ul className="divide-y rounded border border-gray-200 bg-white text-sm">
+            {(eventsRes.data ?? []).map((event) => {
+              const value = event.new_value as { status?: string; title?: string } | null;
+              return (
+                <li key={event.id} className="px-4 py-2">
+                  {formatWhen(event.created_at, workspace.timezone)} · {event.event_type}
+                  {value?.title ? " · " + value.title : ""}
+                  {value?.status ? " · " + value.status : ""}
+                </li>
+              );
+            })}
           </ul>
         </section>
       )}

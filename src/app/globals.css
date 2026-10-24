@@ -24,3 +24,25 @@ body {
   color: var(--foreground);
   font-family: Arial, Helvetica, sans-serif;
 }
+
+@media print {
+  nav,
+  .no-print {
+    display: none !important;
+  }
+  body {
+    background: #fff !important;
+    color: #111 !important;
+  }
+  main {
+    padding: 0 !important;
+  }
+  .print-check {
+    display: inline-block;
+    width: 3.2mm;
+    height: 3.2mm;
+    border: 0.3mm solid #111;
+    margin-right: 2mm;
+    vertical-align: middle;
+  }
+}

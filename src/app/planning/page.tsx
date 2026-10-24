@@ -79,8 +79,8 @@ export default async function PlanningPage({
     .order("version", { ascending: false });
 
   const planList = plans ?? [];
-  const plan =
-    planList.find((p) => p.status === "validated") ?? planList[0] ?? null;
+  const plan = planList[0] ?? null;
+  const validated = planList.find((p) => p.status === "validated") ?? null;
 
   const editable = plan?.status === "draft" || plan?.status === "proposed";
 
@@ -178,6 +178,12 @@ export default async function PlanningPage({
           >
             Générer cette semaine
           </Link>
+          <Link
+            href={"/planning/imprimer?week=" + weekStart}
+            className="rounded border border-gray-300 px-3 py-1"
+          >
+            Imprimer
+          </Link>
         </div>
       </div>
 
@@ -213,6 +219,14 @@ export default async function PlanningPage({
             {editable && <ValidateButton planId={plan.id} />}
           </div>
 
+          {validated && plan.id !== validated.id && (
+            <p className="rounded border border-gray-200 bg-white p-4 text-sm">
+              Une version validée existe déjà (version {validated.version}).
+              Cette proposition ne la remplace qu&apos;après une nouvelle
+              validation.
+            </p>
+          )}
+
           {!editable && (
             <p className="text-sm text-gray-600">
               Ce planning est validé : il ne peut plus être modifié. Génère une
@@ -240,6 +254,7 @@ export default async function PlanningPage({
                       {list.map((b) => (
                         <BlockEditor
                           key={b.id}
+                          taskId={b.task_id}
                           block={{
                             id: b.id,
                             start: new Date(b.scheduled_start).getTime(),

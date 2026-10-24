@@ -30,6 +30,7 @@ export default function TaskForm({
   const [priority, setPriority] = useState(3);
   const [minutes, setMinutes] = useState(60);
   const [dueAt, setDueAt] = useState("");
+  const [weekly, setWeekly] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -56,6 +57,7 @@ export default function TaskForm({
         priority,
         estimated_minutes: minutes,
         due_at: dueAt ? new Date(dueAt).toISOString() : null,
+        recurrence_config: weekly ? { freq: "weekly" } : null,
       });
     setLoading(false);
     if (error) {
@@ -192,6 +194,10 @@ export default function TaskForm({
           className={inputClass}
         />
       </div>
+      <label className="flex items-center gap-2 text-sm">
+        <input type="checkbox" checked={weekly} onChange={(e) => setWeekly(e.target.checked)} />
+        Se répète chaque semaine une fois terminée
+      </label>
       {error && (
         <p role="alert" className="text-sm text-red-600">
           {error}

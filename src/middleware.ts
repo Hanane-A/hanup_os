@@ -32,14 +32,19 @@ export async function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
   const isLogin = pathname.startsWith("/login");
   const isOnboarding = pathname.startsWith("/onboarding");
+  const isInvitation = pathname.startsWith("/invitation");
+  const isManifest = pathname === "/manifest.webmanifest";
 
   if (!user) {
-    return isLogin
+    return isLogin || isInvitation || isManifest
       ? response
       : NextResponse.redirect(new URL("/login", request.url));
   }
   if (isLogin) {
-    return NextResponse.redirect(new URL("/", request.url));
+    const next = request.nextUrl.searchParams.get("next");
+    const dest =
+      next && next.startsWith("/") && !next.startsWith("//") ? next : "/";
+    return NextResponse.redirect(new URL(dest, request.url));
   }
 
   const { data: memberships } = await supabase
@@ -49,7 +54,7 @@ export async function middleware(request: NextRequest) {
     .limit(1);
   const hasWorkspace = (memberships?.length ?? 0) > 0;
 
-  if (!hasWorkspace && !isOnboarding) {
+  if (!hasWorkspace && !isOnboarding && !isInvitation) {
     return NextResponse.redirect(new URL("/onboarding", request.url));
   }
   if (hasWorkspace && isOnboarding) {

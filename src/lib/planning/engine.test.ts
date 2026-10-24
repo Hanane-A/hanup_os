@@ -163,6 +163,45 @@ describe("planTasks", () => {
     expect(slots).toEqual(slotsCopy);
   });
 
+  it("recopie un bloc verrouillé sans le déplacer et place le reste après", () => {
+    const a = task({ id: "A", estimatedMinutes: 120 });
+    const locked = [{ taskId: "A", start: t(8), end: t(9) }];
+    const r = planTasks([a], [slot(8, 16)], { ...cfg, now: t(9) }, locked);
+    const kept = r.blocks.find((b) => b.preserved);
+    expect(kept).toEqual({ taskId: "A", start: t(8), end: t(9), preserved: true });
+    const fresh = r.blocks.filter((b) => !b.preserved);
+    expect(fresh).toEqual([{ taskId: "A", start: t(9, 10), end: t(10, 10) }]);
+    expect(r.unplaced).toEqual([]);
+    expect(fresh[0].start).toBeGreaterThanOrEqual(kept!.end);
+  });
+
+  it("ne replace pas une tâche déjà entièrement couverte par un bloc verrouillé", () => {
+    const a = task({ id: "A", estimatedMinutes: 60 });
+    const r = planTasks(
+      [a],
+      [slot(8, 16)],
+      cfg,
+      [{ taskId: "A", start: t(8), end: t(9) }]
+    );
+    expect(r.blocks).toEqual([
+      { taskId: "A", start: t(8), end: t(9), preserved: true },
+    ]);
+    expect(r.unplaced).toEqual([]);
+  });
+
+  it("signale un chevauchement entre blocs verrouillés", () => {
+    const r = planTasks(
+      [],
+      [slot(8, 16)],
+      cfg,
+      [
+        { taskId: "A", start: t(8), end: t(10) },
+        { taskId: "B", start: t(9), end: t(11) },
+      ]
+    );
+    expect(r.warnings.map((w) => w.code)).toContain("locked_conflict");
+  });
+
   it("retourne un résultat vide sans tâche", () => {
     const r = planTasks([], [slot(8, 16)], cfg);
     expect(r.blocks).toEqual([]);

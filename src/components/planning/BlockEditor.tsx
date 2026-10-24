@@ -33,6 +33,7 @@ function toUtc(date: string, time: string, tz: string): number {
 
 export default function BlockEditor({
   block,
+  taskId,
   title,
   tz,
   editable,
@@ -40,6 +41,7 @@ export default function BlockEditor({
   protectedIntervals,
 }: {
   block: BlockRange;
+  taskId: string;
   title: string;
   tz: string;
   editable: boolean;
@@ -110,6 +112,33 @@ export default function BlockEditor({
     router.refresh();
   }
 
+  async function mark(status: "done" | "postponed") {
+    setLoading(true);
+    setApiError(null);
+    const supabase = createClient();
+    const { error } = await supabase.from("tasks").update({ status }).eq("id", taskId);
+    if (error) {
+      setApiError(error.message);
+      setLoading(false);
+      return;
+    }
+    if (status === "postponed") {
+      const { error: removeError } = await supabase
+        .from("plan_task_assignments")
+        .delete()
+        .eq("id", block.id);
+      if (removeError) setApiError(removeError.message);
+    } else {
+      const { error: updateError } = await supabase
+        .from("plan_task_assignments")
+        .update({ assignment_status: "done" })
+        .eq("id", block.id);
+      if (updateError) setApiError(updateError.message);
+    }
+    setLoading(false);
+    router.refresh();
+  }
+
   async function remove() {
     if (!window.confirm("Supprimer ce bloc du planning ?")) return;
     setLoading(true);
@@ -135,13 +164,34 @@ export default function BlockEditor({
           </span>
           <span>{title}</span>
         </div>
+        {apiError && (
+          <p role="alert" className="text-red-600">
+            {apiError}
+          </p>
+        )}
         {editable && (
-          <button
-            onClick={() => setEditing(true)}
-            className="shrink-0 rounded border border-gray-300 px-2 py-1 text-xs"
-          >
-            Modifier
-          </button>
+          <div className="flex shrink-0 gap-2">
+            <button
+              onClick={() => mark("done")}
+              disabled={loading}
+              className="rounded border border-gray-300 px-2 py-1 text-xs"
+            >
+              Fait
+            </button>
+            <button
+              onClick={() => mark("postponed")}
+              disabled={loading}
+              className="rounded border border-gray-300 px-2 py-1 text-xs"
+            >
+              Reporter
+            </button>
+            <button
+              onClick={() => setEditing(true)}
+              className="rounded border border-gray-300 px-2 py-1 text-xs"
+            >
+              Modifier
+            </button>
+          </div>
         )}
       </li>
     );

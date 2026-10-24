@@ -1,11 +1,12 @@
 ﻿import {
   MINUTE_MS,
   mergeIntervals,
+  subtractIntervals,
   totalMinutes,
   type Interval,
 } from "./intervals";
 
-export const ENGINE_VERSION = "1.0.0";
+export const ENGINE_VERSION = "1.1.0";
 
 export type EngineTask = {
   id: string;
@@ -34,7 +35,15 @@ export const DEFAULT_CONFIG = {
   maxLoadRatio: 0.8,
 };
 
-export type PlannedBlock = { taskId: string; start: number; end: number };
+export type PlannedBlock = {
+  taskId: string;
+  start: number;
+  end: number;
+  preserved?: boolean;
+};
+
+/** Bloc déjà réalisé, passé, ou issu d'un planning validé : il n'est pas déplacé. */
+export type LockedBlock = { taskId: string; start: number; end: number };
 
 export type UnplacedReason =
   | "insufficient_time"
@@ -50,7 +59,10 @@ export type UnplacedTask = {
   explanation: string;
 };
 
-export type PlanWarning = { code: "overload"; message: string };
+export type PlanWarning = {
+  code: "overload" | "locked_conflict";
+  message: string;
+};
 
 export type PlanResult = {
   engineVersion: string;
@@ -100,21 +112,47 @@ const EXPLANATIONS: Record<UnplacedReason, string> = {
  * et même configuration donnent toujours le même résultat.
  * Les plages libres doivent déjà exclure les événements fixes, le sommeil,
  * les repas et les autres plages protégées.
+ * Les blocs verrouillés (passés ou déjà réalisés) sont recopiés tels quels.
  */
 export function planTasks(
   tasks: EngineTask[],
   freeIntervals: Interval[],
-  config: EngineConfig
+  config: EngineConfig,
+  locked: LockedBlock[] = []
 ): PlanResult {
-  const slots: Interval[] = mergeIntervals(freeIntervals)
+  const preserved = locked
+    .filter((b) => b.end > b.start)
+    .map((b) => ({ taskId: b.taskId, start: b.start, end: b.end }));
+
+  const clipped = mergeIntervals(freeIntervals)
     .map((s) => ({ start: Math.max(s.start, config.now), end: s.end }))
     .filter((s) => s.end > s.start);
 
+  const slots: Interval[] = subtractIntervals(
+    clipped,
+    preserved.map((b) => ({
+      start: b.start,
+      end: b.end + config.transitionMinutes * MINUTE_MS,
+    }))
+  );
+
   const freeMinutes = totalMinutes(slots);
   const sorted = [...tasks].sort(compareTasks);
-  const blocks: PlannedBlock[] = [];
+  const blocks: PlannedBlock[] = preserved.map((b) => ({
+    taskId: b.taskId,
+    start: b.start,
+    end: b.end,
+    preserved: true,
+  }));
   const unplaced: UnplacedTask[] = [];
   const dayLoad = new Map<string, number>();
+  const lockedMinutes = new Map<string, number>();
+  for (const block of preserved) {
+    const minutes = Math.round((block.end - block.start) / MINUTE_MS);
+    lockedMinutes.set(block.taskId, (lockedMinutes.get(block.taskId) ?? 0) + minutes);
+    const day = dayKey(block.start, config.timeZone);
+    dayLoad.set(day, (dayLoad.get(day) ?? 0) + minutes);
+  }
   let requestedMinutes = 0;
   let placedTotal = 0;
 
@@ -134,8 +172,17 @@ export function planTasks(
     }
 
     requestedMinutes += task.estimatedMinutes;
-    let remaining = task.estimatedMinutes;
-    let placed = 0;
+    const already = Math.min(
+      lockedMinutes.get(task.id) ?? 0,
+      task.estimatedMinutes
+    );
+    if (already >= task.estimatedMinutes) {
+      placedTotal += task.estimatedMinutes;
+      continue;
+    }
+    let remaining = task.estimatedMinutes - already;
+    let placed = already;
+    placedTotal += already;
     let sawCap = false;
     let sawDue = false;
     let i = 0;
@@ -207,6 +254,19 @@ export function planTasks(
 
   const loadRatio = freeMinutes > 0 ? requestedMinutes / freeMinutes : null;
   const warnings: PlanWarning[] = [];
+  const orderedLocks = [...preserved].sort(
+    (a, b) => a.start - b.start || a.end - b.end
+  );
+  for (let i = 1; i < orderedLocks.length; i++) {
+    if (orderedLocks[i].start < orderedLocks[i - 1].end) {
+      warnings.push({
+        code: "locked_conflict",
+        message:
+          "Des blocs conservés se chevauchent. Le planning validé doit être vérifié.",
+      });
+      break;
+    }
+  }
   if (
     requestedMinutes > 0 &&
     (loadRatio === null || loadRatio > config.maxLoadRatio)

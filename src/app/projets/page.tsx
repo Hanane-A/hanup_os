@@ -1,6 +1,7 @@
 ﻿import { createClient } from "@/lib/supabase/server";
 import EditableRow from "@/components/projets/EditableRow";
 import {
+  NewCategoryForm,
   NewProductForm,
   NewProjectForm,
   SeedButton,
@@ -134,6 +135,11 @@ export default async function ProjetsPage() {
               </li>
             ))}
           </ul>
+        )}
+        {canManage && (
+          <div className="rounded border border-gray-200 bg-white p-4">
+            <NewCategoryForm workspaceId={workspace.id} />
+          </div>
         )}
       </section>
     </div>

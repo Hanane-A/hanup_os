@@ -1,21 +1,46 @@
 ﻿import Link from "next/link";
 
+const links = [
+  {
+    href: "/parametres/profil",
+    title: "Profil et fuseau",
+    text: "Nom affiché et fuseau horaire du workspace.",
+  },
+  {
+    href: "/parametres/disponibilites",
+    title: "Disponibilités récurrentes",
+    text: "École, travail, transport, sommeil, repas, sport.",
+  },
+  {
+    href: "/parametres/evenements",
+    title: "Événements ponctuels",
+    text: "Rendez-vous et indisponibilités datés.",
+  },
+  {
+    href: "/parametres/import",
+    title: "Importer un emploi du temps",
+    text: "CSV, ou saisie après un PDF ou une image.",
+  },
+  {
+    href: "/parametres/membres",
+    title: "Membres",
+    text: "Invitations et rôles.",
+  },
+];
+
 export default function ParametresPage() {
   return (
     <div className="space-y-6">
       <h1 className="text-2xl font-semibold">Paramètres</h1>
       <ul className="divide-y rounded border border-gray-200 bg-white">
-        <li>
-          <Link
-            href="/parametres/disponibilites"
-            className="block px-4 py-3 hover:bg-gray-50"
-          >
-            <div className="font-medium">Disponibilités récurrentes</div>
-            <div className="text-sm text-gray-600">
-              École, travail, transport, sommeil, repas, sport.
-            </div>
-          </Link>
-        </li>
+        {links.map((link) => (
+          <li key={link.href}>
+            <Link href={link.href} className="block px-4 py-3 hover:bg-gray-50">
+              <div className="font-medium">{link.title}</div>
+              <div className="text-sm text-gray-600">{link.text}</div>
+            </Link>
+          </li>
+        ))}
       </ul>
     </div>
   );

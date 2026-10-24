@@ -196,3 +196,41 @@ export function NewProjectForm({
     </form>
   );
 }
+
+export function NewCategoryForm({ workspaceId }: { workspaceId: string }) {
+  const router = useRouter();
+  const [name, setName] = useState("");
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  async function submit(e: React.FormEvent) {
+    e.preventDefault();
+    setLoading(true);
+    setError(null);
+    const { error } = await createClient().from("categories").insert({
+      workspace_id: workspaceId,
+      name: name.trim(),
+      category_type: "custom",
+    });
+    setLoading(false);
+    if (error) {
+      setError(error.code === "23505" ? "Cette catégorie existe déjà." : error.message);
+      return;
+    }
+    setName("");
+    router.refresh();
+  }
+
+  return (
+    <form onSubmit={submit} className="flex flex-wrap items-end gap-3">
+      <label className="text-sm font-medium">
+        Nom
+        <input required maxLength={60} value={name} onChange={(e) => setName(e.target.value)} className={inputClass} />
+      </label>
+      <button type="submit" disabled={loading} className={buttonClass}>
+        {loading ? "Ajout..." : "Ajouter"}
+      </button>
+      {error && <p role="alert" className="text-sm text-red-600">{error}</p>}
+    </form>
+  );
+}

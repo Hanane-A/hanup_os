@@ -93,7 +93,7 @@ export default async function PlanifierPage({
       .in("status", ["todo", "in_progress", "postponed"]),
     supabase
       .from("weekly_plans")
-      .select("version, status, generated_at")
+      .select("id, version, status, generated_at")
       .eq("user_id", user.id)
       .eq("week_start", weekStart)
       .order("version", { ascending: false }),
@@ -128,8 +128,40 @@ export default async function PlanifierPage({
     now: currentTimeMs(),
   };
 
+  const validated = (versions ?? []).find((v) => v.status === "validated");
+  let locked: { taskId: string; start: number; end: number }[] = [];
+  if (validated) {
+    const [{ data: assignments }, { data: doneTasks }] = await Promise.all([
+      supabase
+        .from("plan_task_assignments")
+        .select("task_id, scheduled_start, scheduled_end, assignment_status")
+        .eq("weekly_plan_id", validated.id),
+      supabase
+        .from("tasks")
+        .select("id")
+        .eq("owner_user_id", user.id)
+        .eq("status", "done"),
+    ]);
+    const doneIds = new Set((doneTasks ?? []).map((t) => t.id));
+    locked = (assignments ?? [])
+      .filter((a) => {
+        const end = new Date(a.scheduled_end).getTime();
+        return (
+          doneIds.has(a.task_id) ||
+          end <= config.now ||
+          a.assignment_status === "done" ||
+          a.assignment_status === "skipped"
+        );
+      })
+      .map((a) => ({
+        taskId: a.task_id,
+        start: new Date(a.scheduled_start).getTime(),
+        end: new Date(a.scheduled_end).getTime(),
+      }));
+  }
+
   const free = buildFreeIntervals(ruleList, events ?? [], weekStart, tz);
-  const plan = planTasks(engineTasks, free, config);
+  const plan = planTasks(engineTasks, free, config, locked);
 
   const hasAvailable = ruleList.some((r) => r.rule_type === "available");
   const blocks = [...plan.blocks].sort((a, b) => a.start - b.start);
@@ -166,6 +198,12 @@ export default async function PlanifierPage({
           </Link>
         </div>
       </div>
+
+      {locked.length > 0 && (
+        <p className="rounded border border-gray-200 bg-white p-4 text-sm">
+          {locked.length} bloc{locked.length > 1 ? "s déjà passés ou réalisés sont conservés" : " déjà passé ou réalisé est conservé"}. La régénération ne les déplace pas.
+        </p>
+      )}
 
       {!hasAvailable && (
         <p className="rounded border border-amber-300 bg-amber-50 p-4 text-sm">
