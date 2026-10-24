@@ -1,4 +1,5 @@
 ﻿import { createClient } from "@/lib/supabase/server";
+import EditableRow from "@/components/projets/EditableRow";
 import {
   NewProductForm,
   NewProjectForm,
@@ -62,12 +63,15 @@ export default async function ProjetsPage() {
         ) : (
           <ul className="divide-y rounded border border-gray-200 bg-white">
             {productList.map((p) => (
-              <li key={p.id} className="px-4 py-3">
-                <div className="font-medium">{p.name}</div>
-                {p.description && (
-                  <div className="text-sm text-gray-600">{p.description}</div>
-                )}
-              </li>
+              <EditableRow
+                key={p.id}
+                table="products"
+                id={p.id}
+                name={p.name}
+                subtitle={p.description}
+                status={p.status}
+                canEdit={canManage}
+              />
             ))}
           </ul>
         )}
@@ -90,12 +94,15 @@ export default async function ProjetsPage() {
         ) : (
           <ul className="divide-y rounded border border-gray-200 bg-white">
             {projectList.map((p) => (
-              <li key={p.id} className="px-4 py-3">
-                <div className="font-medium">{p.name}</div>
-                <div className="text-sm text-gray-600">
-                  {productName(p.product_id)}
-                </div>
-              </li>
+              <EditableRow
+                key={p.id}
+                table="projects"
+                id={p.id}
+                name={p.name}
+                subtitle={productName(p.product_id)}
+                status={p.status}
+                canEdit
+              />
             ))}
           </ul>
         )}
@@ -132,3 +139,4 @@ export default async function ProjetsPage() {
     </div>
   );
 }
+
