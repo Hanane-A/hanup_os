@@ -8,6 +8,7 @@ const items = [
   { href: "/", label: "Dashboard" },
   { href: "/planning", label: "Mon planning" },
   { href: "/planifier", label: "Planifier ma semaine" },
+  { href: "/taches", label: "Mes tâches" },
   { href: "/bilan", label: "Mon bilan du jour" },
   { href: "/crm", label: "CRM commercial" },
   { href: "/performance", label: "Performance" },
@@ -61,4 +62,5 @@ export default function Nav({ workspaceName }: { workspaceName: string | null })
     </nav>
   );
 }
+
 
