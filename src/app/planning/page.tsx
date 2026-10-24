@@ -1,8 +1,10 @@
 ﻿import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
-import { addDays, weekdayOf } from "@/lib/planning/recurrence";
+import { addDays, weekdayOf, type RuleInput } from "@/lib/planning/recurrence";
+import { buildProtectedIntervals } from "@/lib/planning/block-edit";
 import { currentTimeMs } from "@/lib/clock";
 import ValidateButton from "@/components/planning/ValidateButton";
+import BlockEditor from "@/components/planning/BlockEditor";
 
 const STATUS_LABELS: Record<string, string> = {
   draft: "Brouillon",
@@ -19,13 +21,6 @@ const dayKeyOf = (ms: number, tz: string) =>
     day: "2-digit",
   }).format(new Date(ms));
 
-const fmtTime = (ms: number, tz: string) =>
-  new Intl.DateTimeFormat("fr-FR", {
-    timeZone: tz,
-    hour: "2-digit",
-    minute: "2-digit",
-  }).format(new Date(ms));
-
 const fmtDayLabel = (day: string) =>
   new Intl.DateTimeFormat("fr-FR", {
     timeZone: "UTC",
@@ -38,6 +33,13 @@ type UnplacedItem = {
   taskId: string;
   explanation: string;
   remainingMinutes: number;
+};
+
+type BlockRow = {
+  id: string;
+  task_id: string;
+  scheduled_start: string;
+  scheduled_end: string;
 };
 
 export default async function PlanningPage({
@@ -80,13 +82,16 @@ export default async function PlanningPage({
   const plan =
     planList.find((p) => p.status === "validated") ?? planList[0] ?? null;
 
-  let blocks: { task_id: string; scheduled_start: string; scheduled_end: string }[] = [];
+  const editable = plan?.status === "draft" || plan?.status === "proposed";
+
+  let blocks: BlockRow[] = [];
   const titles = new Map<string, string>();
+  let protectedIntervals: { start: number; end: number }[] = [];
 
   if (plan) {
     const { data: assignments } = await supabase
       .from("plan_task_assignments")
-      .select("task_id, scheduled_start, scheduled_end")
+      .select("id, task_id, scheduled_start, scheduled_end")
       .eq("weekly_plan_id", plan.id)
       .order("scheduled_start");
     blocks = assignments ?? [];
@@ -106,10 +111,35 @@ export default async function PlanningPage({
         .in("id", taskIds);
       for (const t of tasks ?? []) titles.set(t.id, t.title);
     }
+
+    if (editable) {
+      const [{ data: rules }, { data: events }] = await Promise.all([
+        supabase
+          .from("availability_rules")
+          .select("weekday, start_time, end_time, valid_from, valid_until, rule_type, timezone")
+          .eq("user_id", user.id),
+        supabase
+          .from("calendar_events")
+          .select("start_at, end_at, status")
+          .eq("user_id", user.id),
+      ]);
+      protectedIntervals = buildProtectedIntervals(
+        (rules ?? []) as RuleInput[],
+        events ?? [],
+        weekStart,
+        tz
+      );
+    }
   }
 
+  const allBlocks = blocks.map((b) => ({
+    id: b.id,
+    start: new Date(b.scheduled_start).getTime(),
+    end: new Date(b.scheduled_end).getTime(),
+  }));
+
   const days = Array.from({ length: 7 }, (_, i) => addDays(weekStart, i));
-  const byDay = new Map<string, typeof blocks>();
+  const byDay = new Map<string, BlockRow[]>();
   for (const b of blocks) {
     const key = dayKeyOf(new Date(b.scheduled_start).getTime(), tz);
     byDay.set(key, [...(byDay.get(key) ?? []), b]);
@@ -180,10 +210,15 @@ export default async function PlanningPage({
                   : ""}
               </div>
             </div>
-            {(plan.status === "draft" || plan.status === "proposed") && (
-              <ValidateButton planId={plan.id} />
-            )}
+            {editable && <ValidateButton planId={plan.id} />}
           </div>
+
+          {!editable && (
+            <p className="text-sm text-gray-600">
+              Ce planning est validé : il ne peut plus être modifié. Génère une
+              nouvelle version pour le changer.
+            </p>
+          )}
 
           <section className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
             {days.map((day) => {
@@ -202,14 +237,20 @@ export default async function PlanningPage({
                     </p>
                   ) : (
                     <ul className="divide-y">
-                      {list.map((b, i) => (
-                        <li key={i} className="flex gap-3 px-4 py-2 text-sm">
-                          <span className="w-24 shrink-0 text-gray-600">
-                            {fmtTime(new Date(b.scheduled_start).getTime(), tz)} -{" "}
-                            {fmtTime(new Date(b.scheduled_end).getTime(), tz)}
-                          </span>
-                          <span>{titles.get(b.task_id) ?? "Tâche supprimée"}</span>
-                        </li>
+                      {list.map((b) => (
+                        <BlockEditor
+                          key={b.id}
+                          block={{
+                            id: b.id,
+                            start: new Date(b.scheduled_start).getTime(),
+                            end: new Date(b.scheduled_end).getTime(),
+                          }}
+                          title={titles.get(b.task_id) ?? "Tâche supprimée"}
+                          tz={tz}
+                          editable={editable}
+                          allBlocks={allBlocks}
+                          protectedIntervals={protectedIntervals}
+                        />
                       ))}
                     </ul>
                   )}
