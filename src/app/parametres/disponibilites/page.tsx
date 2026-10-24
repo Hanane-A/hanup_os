@@ -36,7 +36,7 @@ export default async function DisponibilitesPage() {
         </Link>
         <h1 className="mt-2 text-2xl font-semibold">Disponibilités récurrentes</h1>
         <p className="mt-1 text-gray-600">
-          Tes horaires fixes de la semaine : le planning s'organisera autour.
+          Tes horaires fixes de la semaine : le planning s&apos;organisera autour.
         </p>
       </div>
 
@@ -80,3 +80,4 @@ export default async function DisponibilitesPage() {
     </div>
   );
 }
+

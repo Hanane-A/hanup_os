@@ -157,7 +157,7 @@ export default function AvailabilityForm({
         </div>
         <div>
           <label htmlFor="valid-until" className="block text-sm font-medium">
-            Jusqu'au (facultatif)
+            Jusqu&apos;au (facultatif)
           </label>
           <input
             id="valid-until"
@@ -184,3 +184,4 @@ export default function AvailabilityForm({
     </form>
   );
 }
+
