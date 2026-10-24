@@ -15,11 +15,11 @@ const items = [
   { href: "/parametres", label: "Paramètres" },
 ];
 
-export default function Nav() {
+export default function Nav({ workspaceName }: { workspaceName: string | null }) {
   const pathname = usePathname();
   const router = useRouter();
 
-  if (pathname.startsWith("/login")) return null;
+  if (pathname.startsWith("/login") || pathname.startsWith("/onboarding")) return null;
 
   async function signOut() {
     await createClient().auth.signOut();
@@ -32,7 +32,7 @@ export default function Nav() {
       aria-label="Navigation principale"
       className="fixed inset-x-0 bottom-0 z-10 flex overflow-x-auto border-t border-gray-200 bg-white md:static md:w-64 md:flex-col md:overflow-visible md:border-r md:border-t-0"
     >
-      <div className="hidden px-4 py-5 text-lg font-bold md:block">HANUP OS</div>
+      <div className="hidden px-4 py-5 md:block"><div className="text-lg font-bold">HANUP OS</div>{workspaceName && <div className="text-sm text-gray-500">{workspaceName}</div>}</div>
       {items.map((item) => {
         const active =
           item.href === "/" ? pathname === "/" : pathname.startsWith(item.href);
@@ -61,3 +61,4 @@ export default function Nav() {
     </nav>
   );
 }
+

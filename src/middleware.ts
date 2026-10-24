@@ -31,11 +31,28 @@ export async function middleware(request: NextRequest) {
 
   const { pathname } = request.nextUrl;
   const isLogin = pathname.startsWith("/login");
+  const isOnboarding = pathname.startsWith("/onboarding");
 
-  if (!user && !isLogin) {
-    return NextResponse.redirect(new URL("/login", request.url));
+  if (!user) {
+    return isLogin
+      ? response
+      : NextResponse.redirect(new URL("/login", request.url));
   }
-  if (user && isLogin) {
+  if (isLogin) {
+    return NextResponse.redirect(new URL("/", request.url));
+  }
+
+  const { data: memberships } = await supabase
+    .from("workspace_members")
+    .select("id")
+    .eq("status", "active")
+    .limit(1);
+  const hasWorkspace = (memberships?.length ?? 0) > 0;
+
+  if (!hasWorkspace && !isOnboarding) {
+    return NextResponse.redirect(new URL("/onboarding", request.url));
+  }
+  if (hasWorkspace && isOnboarding) {
     return NextResponse.redirect(new URL("/", request.url));
   }
   return response;
