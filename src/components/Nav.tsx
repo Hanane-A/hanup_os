@@ -1,7 +1,8 @@
 ﻿"use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
+import { createClient } from "@/lib/supabase/client";
 
 const items = [
   { href: "/", label: "Dashboard" },
@@ -16,6 +17,15 @@ const items = [
 
 export default function Nav() {
   const pathname = usePathname();
+  const router = useRouter();
+
+  if (pathname.startsWith("/login")) return null;
+
+  async function signOut() {
+    await createClient().auth.signOut();
+    router.push("/login");
+    router.refresh();
+  }
 
   return (
     <nav
@@ -42,6 +52,12 @@ export default function Nav() {
           </Link>
         );
       })}
+      <button
+        onClick={signOut}
+        className="whitespace-nowrap px-4 py-3 text-left text-sm text-gray-700 hover:bg-gray-100 md:mt-auto"
+      >
+        Se déconnecter
+      </button>
     </nav>
   );
 }
