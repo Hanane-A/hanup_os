@@ -5,8 +5,21 @@ import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { zonedToUtc } from "@/lib/planning/recurrence";
 import { validateBlockEdit, type BlockRange } from "@/lib/planning/block-edit";
+import { DateField, TimeField } from "@/components/ui/WhenPicker";
 
-const inputClass = "mt-1 w-full rounded border border-gray-300 px-2 py-1";
+const tones = [
+  { bg: "#e7f7f6", edge: "#0f8f8a" },
+  { bg: "#fff1ea", edge: "#e24e34" },
+  { bg: "#eef2ff", edge: "#3b5bdb" },
+  { bg: "#fbf6e4", edge: "#d39212" },
+  { bg: "#fdeef3", edge: "#c2255c" },
+];
+
+function toneOf(id: string) {
+  let n = 0;
+  for (const char of id) n = (n + char.charCodeAt(0)) % tones.length;
+  return tones[n];
+}
 
 const dayKey = (ms: number, tz: string) =>
   new Intl.DateTimeFormat("en-CA", {
@@ -155,41 +168,30 @@ export default function BlockEditor({
     router.refresh();
   }
 
+  const tone = toneOf(taskId);
+
   if (!editing) {
     return (
-      <li className="flex items-start justify-between gap-3 px-4 py-2 text-sm">
-        <div className="flex gap-3">
-          <span className="w-24 shrink-0 text-gray-600">
-            {timeKey(block.start, tz)} - {timeKey(block.end, tz)}
-          </span>
-          <span>{title}</span>
+      <li className="mx-2 mb-2 rounded-xl px-3 py-2 text-sm" style={{ background: tone.bg, borderLeft: "4px solid " + tone.edge }}>
+        <div className="font-semibold">{title}</div>
+        <div className="mt-0.5 text-xs font-medium text-[#5c6b80]">
+          {timeKey(block.start, tz)} – {timeKey(block.end, tz)}
         </div>
         {apiError && (
-          <p role="alert" className="text-red-600">
+          <p role="alert" className="mt-1 text-red-600">
             {apiError}
           </p>
         )}
         {editable && (
-          <div className="flex shrink-0 gap-2">
-            <button
-              onClick={() => mark("done")}
-              disabled={loading}
-              className="rounded border border-gray-300 px-2 py-1 text-xs"
-            >
+          <div className="mt-2 flex flex-wrap gap-1">
+            <button onClick={() => mark("done")} disabled={loading} className="rounded border border-gray-300 bg-white px-2 py-1 text-xs">
               Fait
             </button>
-            <button
-              onClick={() => mark("postponed")}
-              disabled={loading}
-              className="rounded border border-gray-300 px-2 py-1 text-xs"
-            >
+            <button onClick={() => mark("postponed")} disabled={loading} className="rounded border border-gray-300 bg-white px-2 py-1 text-xs">
               Reporter
             </button>
-            <button
-              onClick={() => setEditing(true)}
-              className="rounded border border-gray-300 px-2 py-1 text-xs"
-            >
-              Modifier
+            <button onClick={() => setEditing(true)} className="rounded border border-gray-300 bg-white px-2 py-1 text-xs">
+              Déplacer
             </button>
           </div>
         )}
@@ -205,16 +207,13 @@ export default function BlockEditor({
           <label className="block text-xs font-medium" htmlFor={"d-" + block.id}>
             Jour
           </label>
-          <input
+          <DateField
             id={"d-" + block.id}
-            type="date"
-            required
             value={date}
-            onChange={(e) => {
-              setDate(e.target.value);
+            onChange={(value) => {
+              setDate(value);
               setWarnings([]);
             }}
-            className={inputClass}
           />
         </div>
         <div className="grid grid-cols-2 gap-2">
@@ -222,32 +221,26 @@ export default function BlockEditor({
             <label className="block text-xs font-medium" htmlFor={"s-" + block.id}>
               Début
             </label>
-            <input
+            <TimeField
               id={"s-" + block.id}
-              type="time"
-              required
               value={start}
-              onChange={(e) => {
-                setStart(e.target.value);
+              onChange={(value) => {
+                setStart(value);
                 setWarnings([]);
               }}
-              className={inputClass}
             />
           </div>
           <div>
             <label className="block text-xs font-medium" htmlFor={"e-" + block.id}>
               Fin
             </label>
-            <input
+            <TimeField
               id={"e-" + block.id}
-              type="time"
-              required
               value={end}
-              onChange={(e) => {
-                setEnd(e.target.value);
+              onChange={(value) => {
+                setEnd(value);
                 setWarnings([]);
               }}
-              className={inputClass}
             />
           </div>
         </div>

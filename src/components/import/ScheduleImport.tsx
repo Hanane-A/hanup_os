@@ -4,6 +4,7 @@ import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { EVENT_TYPES } from "@/lib/events";
+import { DateTimeField } from "@/components/ui/WhenPicker";
 import { annotateConflicts } from "@/lib/import/conflicts";
 import { checkImportFile } from "@/lib/import/files";
 import { parseScheduleCsv, type ParsedSlot } from "@/lib/import/schedule-csv";
@@ -35,11 +36,13 @@ export default function ScheduleImport({
   userId,
   timeZone,
   existing,
+  weekStart,
 }: {
   workspaceId: string;
   userId: string;
   timeZone: string;
   existing: Existing[];
+  weekStart: string;
 }) {
   const router = useRouter();
   const [drafts, setDrafts] = useState<Draft[]>([]);
@@ -89,15 +92,23 @@ export default function ScheduleImport({
     }
   }
 
-  function addManual() {
+  function addSlot(title: string, eventType: string, startClock: string, endClock: string) {
+    const now = new Date();
+    const localDay =
+      now.getFullYear() +
+      "-" +
+      String(now.getMonth() + 1).padStart(2, "0") +
+      "-" +
+      String(now.getDate()).padStart(2, "0");
+    const day = /^\d{4}-\d{2}-\d{2}$/.test(weekStart) ? weekStart : localDay;
     setDrafts((current) => [
       ...current,
       {
         key: "m" + current.length + Date.now(),
-        title: "",
-        eventType: "appointment",
-        startAt: "",
-        endAt: "",
+        title,
+        eventType,
+        startAt: day + "T" + startClock,
+        endAt: day + "T" + endClock,
         confidence: "low",
         issues: ["Saisi à la main, pas encore confirmé."],
       },
@@ -109,7 +120,12 @@ export default function ScheduleImport({
   }
 
   async function confirm() {
-    if (!fileMeta) return;
+    const meta = fileMeta ?? {
+      name: "saisie-manuelle.txt",
+      type: "text/plain",
+      size: 1,
+      extractor: "manual",
+    };
     const chosen = annotated.filter((row) => !row.conflict && row.title && row.startAt && row.endAt);
     if (chosen.length === 0) {
       setError("Aucun créneau sans conflit à confirmer. Corrige les doublons et les chevauchements.");
@@ -123,7 +139,7 @@ export default function ScheduleImport({
       const safe = sourceFile.name.replace(/[^a-zA-Z0-9._-]/g, "_").slice(0, 80);
       const path = userId + "/" + Date.now() + "-" + safe;
       const { error: uploadError } = await supabase.storage.from("schedule-imports").upload(path, sourceFile, {
-        contentType: fileMeta.type,
+        contentType: meta.type,
         upsert: false,
       });
       if (uploadError) {
@@ -144,11 +160,11 @@ export default function ScheduleImport({
     const base = {
       workspace_id: workspaceId,
       user_id: userId,
-      filename: fileMeta.name,
-      mime_type: fileMeta.type,
-      byte_size: fileMeta.size,
+      filename: meta.name,
+      mime_type: meta.type,
+      byte_size: meta.size,
       status: "confirmed",
-      extractor: fileMeta.extractor,
+      extractor: meta.extractor,
     };
     let importedId: string | null = null;
     const full = await supabase
@@ -203,33 +219,53 @@ export default function ScheduleImport({
 
   return (
     <div className="space-y-4">
-      <input type="file" accept=".csv,.txt,.pdf,.png,.jpg,.jpeg,.webp" onChange={(e) => onFile(e.target.files?.[0])} />
+      <div className="flex flex-wrap gap-2">
+        <button type="button" onClick={() => addSlot("Shift restaurant", "work", "18:00", "23:00")} className="rounded bg-gray-900 px-4 py-2 text-sm text-white">
+          Ajouter un shift resto
+        </button>
+        <button type="button" onClick={() => addSlot("Cours", "school", "08:00", "12:00")} className="rounded border border-gray-300 px-4 py-2 text-sm">
+          Ajouter un cours
+        </button>
+        <button type="button" onClick={() => addSlot("", "personal", "14:00", "16:00")} className="rounded border border-gray-300 px-4 py-2 text-sm">
+          Autre créneau
+        </button>
+      </div>
+      <div className="flex flex-wrap items-center gap-3 text-sm text-[#5c6b80]">
+        <label className="cursor-pointer rounded-full border border-gray-300 bg-white px-4 py-2 font-semibold text-[#14233a]">
+          Choisir un CSV
+          <input type="file" accept=".csv,.txt,.pdf,.png,.jpg,.jpeg,.webp" onChange={(e) => onFile(e.target.files?.[0])} className="sr-only" />
+        </label>
+        <span>{fileMeta ? fileMeta.name : "CSV, ou une photo à recopier."}</span>
+      </div>
       {warnings.map((warning) => (
         <p key={warning} className="text-sm text-amber-800">
           {warning}
         </p>
       ))}
-      {fileMeta && (
-        <button type="button" onClick={addManual} className="rounded border border-gray-300 px-3 py-2 text-sm">
-          Ajouter un créneau
-        </button>
-      )}
       {annotated.length > 0 && (
         <ul className="space-y-3">
           {annotated.map((row) => (
-            <li key={row.key} className="grid gap-2 rounded border border-gray-200 p-3 md:grid-cols-4">
-              <input value={row.title} onChange={(e) => update(row.key, { title: e.target.value })} className="rounded border border-gray-300 px-2 py-1" placeholder="Titre" />
-              <select value={row.eventType} onChange={(e) => update(row.key, { eventType: e.target.value })} className="rounded border border-gray-300 px-2 py-1">
-                {EVENT_TYPES.map((type) => (
-                  <option key={type.value} value={type.value}>
-                    {type.label}
-                  </option>
-                ))}
-              </select>
-              <input type="datetime-local" value={row.startAt} onChange={(e) => update(row.key, { startAt: e.target.value })} className="rounded border border-gray-300 px-2 py-1" />
-              <input type="datetime-local" value={row.endAt} onChange={(e) => update(row.key, { endAt: e.target.value })} className="rounded border border-gray-300 px-2 py-1" />
-              <p className="text-sm text-gray-600 md:col-span-4">
-                Confiance : {row.confidence}
+            <li key={row.key} className="grid gap-2 rounded border border-gray-200 bg-white p-3">
+              <div className="grid gap-2 md:grid-cols-2">
+                <input value={row.title} onChange={(e) => update(row.key, { title: e.target.value })} placeholder="Titre" aria-label="Titre" />
+                <select value={row.eventType} onChange={(e) => update(row.key, { eventType: e.target.value })} aria-label="Type">
+                  {EVENT_TYPES.map((type) => (
+                    <option key={type.value} value={type.value}>
+                      {type.label}
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <div>
+                <p className="mb-1 text-xs font-semibold uppercase tracking-wide text-[#8aa0b8]">Début</p>
+                <DateTimeField value={row.startAt} onChange={(startAt) => update(row.key, { startAt })} />
+              </div>
+              <div>
+                <p className="mb-1 text-xs font-semibold uppercase tracking-wide text-[#8aa0b8]">Fin</p>
+                <DateTimeField value={row.endAt} onChange={(endAt) => update(row.key, { endAt })} />
+              </div>
+              <p className="text-sm text-gray-600">
+                Lecture : {row.confidence === "high" ? "fiable" : row.confidence === "medium" ? "à relire" : "à vérifier"}
                 {row.issues.length > 0 ? " · " + row.issues.join(" ") : ""}
                 {row.conflict === "duplicate" ? " · Doublon : non importé." : ""}
                 {row.conflict === "overlap" ? " · Chevauchement : à vérifier avant confirmation." : ""}

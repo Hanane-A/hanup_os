@@ -181,8 +181,9 @@ export default async function PlanifierPage({
   return (
     <div className="space-y-8">
       <div>
-        <h1 className="text-2xl font-semibold">Planifier ma semaine</h1>
-        <p className="mt-1 text-gray-600">Semaine du {weekLabel}</p>
+        <p className="eyebrow">Génération</p>
+        <h1 className="mt-1">Planifier ma semaine</h1>
+        <p className="mt-1 text-sm text-[#5c6b80]">Semaine du {weekLabel}</p>
         <div className="mt-3 flex gap-3 text-sm">
           <Link
             href={"/planifier?week=" + addDays(weekStart, -7)}
@@ -207,9 +208,11 @@ export default async function PlanifierPage({
 
       {!hasAvailable && (
         <p className="rounded border border-amber-300 bg-amber-50 p-4 text-sm">
-          {
-            "Aucune plage « Disponible pour travailler » n'est définie : le moteur utilise tout le temps non protégé, y compris très tôt ou très tard. Ajoute tes plages dans Paramètres, puis Disponibilités récurrentes."
-          }
+          Aucune plage « Prospérer » n&apos;est définie : le moteur utilise tout le temps non protégé, y compris très tôt ou très tard.{" "}
+          <Link href="/parametres/disponibilites" className="font-semibold underline">
+            Ajoute tes créneaux
+          </Link>
+          , puis importe les shifts et les cours de la semaine.
         </p>
       )}
 

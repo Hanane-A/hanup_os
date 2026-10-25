@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
+import { DateTimeField } from "@/components/ui/WhenPicker";
 import { PRIORITIES } from "@/lib/tasks";
 
 const inputClass = "mt-1 w-full rounded border border-gray-300 px-3 py-2";
@@ -186,13 +187,7 @@ export default function TaskForm({
         <label htmlFor="task-due" className="block text-sm font-medium">
           Échéance (facultatif)
         </label>
-        <input
-          id="task-due"
-          type="datetime-local"
-          value={dueAt}
-          onChange={(e) => setDueAt(e.target.value)}
-          className={inputClass}
-        />
+        <DateTimeField id="task-due" value={dueAt} onChange={setDueAt} />
       </div>
       <label className="flex items-center gap-2 text-sm">
         <input type="checkbox" checked={weekly} onChange={(e) => setWeekly(e.target.checked)} />

@@ -252,9 +252,10 @@ export default async function PerformancePage({
   return (
     <div className="space-y-8">
       <div>
-        <h1 className="text-2xl font-semibold">Performance</h1>
-        <p className="mt-1 text-gray-600">
-          Du {period.startDate} au {period.endDate} (fin exclue). Les formules sont dans la documentation des KPI.
+        <p className="eyebrow">Mesure</p>
+        <h1 className="mt-1">Performance</h1>
+        <p className="mt-1 text-sm text-[#5c6b80]">
+          Du {period.startDate} au {period.endDate} (fin exclue).
         </p>
       </div>
       <form method="get" className="flex flex-wrap gap-2">
@@ -301,6 +302,29 @@ export default async function PerformancePage({
         <button className="rounded border border-gray-300 px-3 py-2">Filtrer</button>
       </form>
 
+      {hasData && (
+        <section className="grid gap-3 md:grid-cols-3">
+          <Highlight
+            label="Réalisation du planning"
+            value={realization.rate === null ? "—" : formatPercent(realization.rate)}
+            detail={realization.eligible + " tâches prévues"}
+            percent={realization.rate}
+          />
+          <Highlight
+            label="Engagements tenus"
+            value={formatPercent(engagement)}
+            detail="Blocs faits / blocs encore prévus"
+            percent={engagement}
+          />
+          <Highlight
+            label="MRR saisi"
+            value={formatEuros(revenue.mrrCents)}
+            detail={revenue.activeSubscriptions + " abonnements actifs"}
+            percent={null}
+          />
+        </section>
+      )}
+
       {!hasData ? (
         <p className="text-gray-600">
           Aucune donnée sur laquelle calculer. Commence par une tâche, un bilan ou un prospect.{" "}
@@ -310,7 +334,7 @@ export default async function PerformancePage({
         <>
           <section>
             <h2 className="text-lg font-semibold">Productivité</h2>
-            <dl className="mt-3 grid gap-3 sm:grid-cols-3">
+            <dl className="kpi-grid mt-3 grid gap-3 sm:grid-cols-3">
               <Metric label="Tâches terminées" value={String(productivity.completed)} />
               <Metric
                 label="Taux de réalisation"
@@ -333,7 +357,7 @@ export default async function PerformancePage({
           </section>
           <section>
             <h2 className="text-lg font-semibold">Commercial</h2>
-            <dl className="mt-3 grid gap-3 sm:grid-cols-3">
+            <dl className="kpi-grid mt-3 grid gap-3 sm:grid-cols-3">
               <Metric label="Prospects créés" value={String(commercial.identified)} />
               <Metric label="Comptes contactés" value={String(commercial.contacts)} />
               <Metric label="Interactions" value={String(commercial.interactions)} />
@@ -351,7 +375,7 @@ export default async function PerformancePage({
             <p className="mt-1 text-sm text-gray-600">
               Ce n&apos;est pas du chiffre d&apos;affaires encaissé. Le filtre utilisateur ne s&apos;applique pas aux abonnements.
             </p>
-            <dl className="mt-3 grid gap-3 sm:grid-cols-3">
+            <dl className="kpi-grid mt-3 grid gap-3 sm:grid-cols-3">
               <Metric label="Clients payants" value={String(revenue.payingCustomers)} />
               <Metric label="Abonnements actifs" value={String(revenue.activeSubscriptions)} />
               <Metric label="MRR" value={formatEuros(revenue.mrrCents)} />
@@ -415,9 +439,32 @@ export default async function PerformancePage({
 
 function Metric({ label, value }: { label: string; value: string }) {
   return (
-    <div className="rounded border border-gray-200 bg-white p-3">
-      <dt className="text-sm text-gray-600">{label}</dt>
-      <dd className="mt-1 text-lg font-semibold">{value}</dd>
+    <div className="rounded border border-gray-200 bg-white p-4">
+      <dt className="text-sm text-[#5c6b80]">{label}</dt>
+      <dd className="mt-1 text-xl font-semibold tracking-tight">{value}</dd>
+    </div>
+  );
+}
+
+function Highlight({
+  label,
+  value,
+  detail,
+  percent,
+}: {
+  label: string;
+  value: string;
+  detail: string;
+  percent: number | null;
+}) {
+  return (
+    <div className="rounded border border-gray-200 bg-white p-4">
+      <div className="text-sm text-[#5c6b80]">{label}</div>
+      <div className="mt-1 text-3xl font-semibold tracking-tight">{value}</div>
+      <div className="bar mt-3">
+        <i style={{ width: percent === null ? "0%" : Math.round(percent * 100) + "%" }} />
+      </div>
+      <div className="mt-2 text-sm text-[#5c6b80]">{detail}</div>
     </div>
   );
 }

@@ -1,7 +1,11 @@
 ﻿import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
-import { addDays, weekdayOf, type RuleInput } from "@/lib/planning/recurrence";
+import { addDays, expandRules, weekdayOf, type RuleInput } from "@/lib/planning/recurrence";
 import { buildProtectedIntervals } from "@/lib/planning/block-edit";
+import { weekWindow } from "@/lib/planning/free-time";
+import { RULE_TONES, ruleTypeLabel } from "@/lib/availability";
+import { eventTypeLabel } from "@/lib/events";
+import { formatTime } from "@/lib/format";
 import { currentTimeMs } from "@/lib/clock";
 import ValidateButton from "@/components/planning/ValidateButton";
 import BlockEditor from "@/components/planning/BlockEditor";
@@ -42,6 +46,15 @@ type BlockRow = {
   scheduled_end: string;
 };
 
+type FixedSlot = {
+  key: string;
+  start: number;
+  end: number;
+  label: string;
+  bg: string;
+  edge: string;
+};
+
 export default async function PlanningPage({
   searchParams,
 }: {
@@ -70,13 +83,27 @@ export default async function PlanningPage({
       ? week
       : currentMonday;
 
-  const { data: plans } = await supabase
-    .from("weekly_plans")
-    .select("id, version, status, result, generated_at, validated_at")
-    .eq("user_id", user.id)
-    .eq("week_start", weekStart)
-    .neq("status", "archived")
-    .order("version", { ascending: false });
+  const window = weekWindow(weekStart, tz);
+  const [{ data: plans }, { data: rules }, { data: events }] = await Promise.all([
+    supabase
+      .from("weekly_plans")
+      .select("id, version, status, result, generated_at, validated_at")
+      .eq("user_id", user.id)
+      .eq("week_start", weekStart)
+      .neq("status", "archived")
+      .order("version", { ascending: false }),
+    supabase
+      .from("availability_rules")
+      .select("weekday, start_time, end_time, valid_from, valid_until, rule_type, timezone")
+      .eq("user_id", user.id),
+    supabase
+      .from("calendar_events")
+      .select("id, title, event_type, start_at, end_at, status")
+      .eq("user_id", user.id)
+      .eq("status", "confirmed")
+      .lt("start_at", new Date(window.end).toISOString())
+      .gt("end_at", new Date(window.start).toISOString()),
+  ]);
 
   const planList = plans ?? [];
   const plan = planList[0] ?? null;
@@ -112,25 +139,32 @@ export default async function PlanningPage({
       for (const t of tasks ?? []) titles.set(t.id, t.title);
     }
 
-    if (editable) {
-      const [{ data: rules }, { data: events }] = await Promise.all([
-        supabase
-          .from("availability_rules")
-          .select("weekday, start_time, end_time, valid_from, valid_until, rule_type, timezone")
-          .eq("user_id", user.id),
-        supabase
-          .from("calendar_events")
-          .select("start_at, end_at, status")
-          .eq("user_id", user.id),
-      ]);
-      protectedIntervals = buildProtectedIntervals(
-        (rules ?? []) as RuleInput[],
-        events ?? [],
-        weekStart,
-        tz
-      );
-    }
   }
+
+  const ruleList = (rules ?? []) as RuleInput[];
+  const eventList = events ?? [];
+  protectedIntervals = buildProtectedIntervals(ruleList, eventList, weekStart, tz);
+  const fixedSlots: FixedSlot[] = [
+    ...expandRules(ruleList, weekStart, tz).map((occurrence, index) => {
+      const tone = RULE_TONES[occurrence.ruleType] ?? { bg: "#f4f7fb", edge: "#8aa0b8" };
+      return {
+        key: "rule-" + index + "-" + occurrence.interval.start,
+        start: occurrence.interval.start,
+        end: occurrence.interval.end,
+        label: ruleTypeLabel(occurrence.ruleType),
+        bg: tone.bg,
+        edge: tone.edge,
+      };
+    }),
+    ...eventList.map((event) => ({
+      key: "event-" + event.id,
+      start: new Date(event.start_at).getTime(),
+      end: new Date(event.end_at).getTime(),
+      label: event.title || eventTypeLabel(event.event_type),
+      bg: "#fff1ea",
+      edge: "#e24e34",
+    })),
+  ];
 
   const allBlocks = blocks.map((b) => ({
     id: b.id,
@@ -155,43 +189,49 @@ export default async function PlanningPage({
   }).format(new Date(weekStart + "T00:00:00Z"));
 
   return (
-    <div className="space-y-8">
-      <div>
-        <h1 className="text-2xl font-semibold">Mon planning</h1>
-        <p className="mt-1 text-gray-600">Semaine du {weekLabel}</p>
-        <div className="mt-3 flex flex-wrap gap-3 text-sm">
-          <Link
-            href={"/planning?week=" + addDays(weekStart, -7)}
-            className="rounded border border-gray-300 px-3 py-1"
-          >
-            Semaine précédente
+    <div className="space-y-6">
+      <div className="space-y-4">
+        <div>
+          <p className="eyebrow">Édition de la semaine</p>
+          <h1 className="mt-1">Planning</h1>
+          <p className="mt-1 text-sm text-[#5c6b80]">Semaine du {weekLabel}</p>
+        </div>
+        <div className="flex flex-wrap gap-2 text-sm">
+          <Link href={"/planning?week=" + addDays(weekStart, -7)} className="rounded border border-gray-300 px-3 py-2">
+            Précédente
           </Link>
-          <Link
-            href={"/planning?week=" + addDays(weekStart, 7)}
-            className="rounded border border-gray-300 px-3 py-1"
-          >
-            Semaine suivante
+          <Link href={"/planning?week=" + addDays(weekStart, 7)} className="rounded border border-gray-300 px-3 py-2">
+            Suivante
           </Link>
-          <Link
-            href={"/planifier?week=" + weekStart}
-            className="rounded border border-gray-300 px-3 py-1"
-          >
-            Générer cette semaine
+          <Link href={"/parametres/import?week=" + weekStart} className="rounded border border-gray-300 px-3 py-2">
+            Importer resto et cours
           </Link>
-          <Link
-            href={"/planning/imprimer?week=" + weekStart}
-            className="rounded border border-gray-300 px-3 py-1"
-          >
-            Imprimer
+          <Link href="/parametres/disponibilites" className="rounded border border-gray-300 px-3 py-2">
+            Mes créneaux
+          </Link>
+          <Link href={"/planifier?week=" + weekStart} className="rounded bg-gray-900 px-4 py-2 text-white">
+            Générer
+          </Link>
+          <Link href={"/planning/imprimer?week=" + weekStart} className="rounded border border-gray-300 px-3 py-2">
+            Imprimer l&apos;affiche
           </Link>
         </div>
       </div>
 
-      {!plan ? (
-        <p className="text-gray-600">
-          Aucun planning enregistré pour cette semaine. Utilise « Générer cette
-          semaine » pour en créer un.
+      <section className="rounded border border-gray-200 bg-white p-4">
+        <p className="text-sm font-semibold">Pour boucler la semaine</p>
+        <p className="mt-1 text-sm text-[#5c6b80]">
+          Importe les shifts du resto et les cours de cette semaine, ajuste le sport et les heures pour prospérer, puis génère. Ensuite tu déplaces chaque bloc comme tu veux.
         </p>
+      </section>
+
+      {!plan ? (
+        <div className="rounded border border-gray-200 bg-white p-4">
+          <p className="text-[#5c6b80]">Les créneaux de la semaine sont déjà là. Les tâches apparaissent quand tu génères.</p>
+          <Link href={"/planifier?week=" + weekStart} className="mt-3 inline-block rounded bg-gray-900 px-4 py-2 text-white">
+            Générer cette semaine
+          </Link>
+        </div>
       ) : (
         <>
           <div className="flex flex-wrap items-center justify-between gap-4 rounded border border-gray-200 bg-white p-4">
@@ -233,40 +273,72 @@ export default async function PlanningPage({
               nouvelle version pour le changer.
             </p>
           )}
+        </>
+      )}
 
-          <section className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
+          <section className="grid gap-3 md:grid-cols-2 xl:grid-cols-4">
             {days.map((day) => {
               const list = byDay.get(day) ?? [];
+              const fixed = fixedSlots.filter((slot) => dayKeyOf(slot.start, tz) === day);
+              const minutes = list.reduce(
+                (sum, block) =>
+                  sum + Math.round((new Date(block.scheduled_end).getTime() - new Date(block.scheduled_start).getTime()) / 60000),
+                0
+              );
+              const isToday = day === today;
+              const rows = [
+                ...fixed.map((slot) => ({ start: slot.start, kind: "fixed" as const, slot, block: null })),
+                ...list.map((block) => ({
+                  start: new Date(block.scheduled_start).getTime(),
+                  kind: "task" as const,
+                  slot: null,
+                  block,
+                })),
+              ].sort((a, b) => a.start - b.start);
               return (
                 <div
                   key={day}
                   className="rounded border border-gray-200 bg-white"
+                  style={isToday ? { boxShadow: "0 0 0 2px #e24e34" } : undefined}
                 >
-                  <div className="border-b border-gray-200 px-4 py-2 font-medium capitalize">
-                    {fmtDayLabel(day)}
+                  <div className={"px-3 py-3 " + (isToday ? "text-[#e24e34]" : "")}>
+                    <div className="text-sm font-semibold capitalize">{fmtDayLabel(day)}</div>
+                    <div className="mt-2 bar"><i style={{ width: Math.min(100, Math.round((minutes / 360) * 100)) + "%" }} /></div>
+                    <div className="mt-1 text-xs text-[#5c6b80]">{minutes} min de tâches</div>
                   </div>
-                  {list.length === 0 ? (
-                    <p className="px-4 py-3 text-sm text-gray-500">
-                      Rien de planifié.
-                    </p>
+                  {rows.length === 0 ? (
+                    <p className="px-4 py-3 text-sm text-gray-500">Rien cette journée.</p>
                   ) : (
-                    <ul className="divide-y">
-                      {list.map((b) => (
-                        <BlockEditor
-                          key={b.id}
-                          taskId={b.task_id}
-                          block={{
-                            id: b.id,
-                            start: new Date(b.scheduled_start).getTime(),
-                            end: new Date(b.scheduled_end).getTime(),
-                          }}
-                          title={titles.get(b.task_id) ?? "Tâche supprimée"}
-                          tz={tz}
-                          editable={editable}
-                          allBlocks={allBlocks}
-                          protectedIntervals={protectedIntervals}
-                        />
-                      ))}
+                    <ul className="pb-2">
+                      {rows.map((row) =>
+                        row.kind === "fixed" && row.slot ? (
+                          <li
+                            key={row.slot.key}
+                            className="mx-2 mb-2 rounded-xl px-3 py-2 text-sm"
+                            style={{ background: row.slot.bg, borderLeft: "4px solid " + row.slot.edge }}
+                          >
+                            <div className="text-xs font-bold uppercase tracking-wide">{row.slot.label}</div>
+                            <div className="text-xs text-[#5c6b80]">
+                              {formatTime(row.slot.start, tz)} – {formatTime(row.slot.end, tz)}
+                            </div>
+                          </li>
+                        ) : row.block ? (
+                          <BlockEditor
+                            key={row.block.id}
+                            taskId={row.block.task_id}
+                            block={{
+                              id: row.block.id,
+                              start: new Date(row.block.scheduled_start).getTime(),
+                              end: new Date(row.block.scheduled_end).getTime(),
+                            }}
+                            title={titles.get(row.block.task_id) ?? "Tâche supprimée"}
+                            tz={tz}
+                            editable={editable}
+                            allBlocks={allBlocks}
+                            protectedIntervals={protectedIntervals}
+                          />
+                        ) : null
+                      )}
                     </ul>
                   )}
                 </div>
@@ -274,7 +346,7 @@ export default async function PlanningPage({
             })}
           </section>
 
-          {unplaced.length > 0 && (
+          {plan && unplaced.length > 0 && (
             <section className="space-y-3">
               <h2 className="text-lg font-semibold">
                 Tâches non placées ({unplaced.length})
@@ -297,7 +369,7 @@ export default async function PlanningPage({
             </section>
           )}
 
-          {planList.length > 1 && (
+          {plan && planList.length > 1 && (
             <section className="space-y-2">
               <h2 className="text-lg font-semibold">Autres versions</h2>
               <p className="text-sm text-gray-600">
@@ -311,8 +383,6 @@ export default async function PlanningPage({
               </p>
             </section>
           )}
-        </>
-      )}
     </div>
   );
 }

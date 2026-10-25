@@ -1,7 +1,7 @@
 ﻿export const EVENT_TYPES = [
   { value: "appointment", label: "Rendez-vous" },
-  { value: "school", label: "École (exceptionnel)" },
-  { value: "work", label: "Travail (exceptionnel)" },
+  { value: "school", label: "Cours" },
+  { value: "work", label: "Restaurant" },
   { value: "transport", label: "Transport" },
   { value: "personal", label: "Obligation personnelle" },
   { value: "unavailable", label: "Indisponibilité" },

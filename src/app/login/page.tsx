@@ -31,9 +31,10 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="mx-auto mt-16 max-w-sm">
-      <h1 className="text-2xl font-semibold">HANUP OS</h1>
-      <p className="mt-1 text-gray-600">Connexion à ton espace.</p>
+    <div className="mx-auto mt-16 max-w-md rounded border border-gray-200 bg-white p-8">
+      <p className="eyebrow">HANUP OS</p>
+      <h1 className="mt-2">Connexion</h1>
+      <p className="mt-1 text-sm text-[#5c6b80]">Entre pour préparer ta semaine.</p>
       <form
         className="mt-6 space-y-4"
         onSubmit={(e) => {

@@ -1,7 +1,14 @@
 ﻿import type { Metadata } from "next";
+import { DM_Sans } from "next/font/google";
 import "./globals.css";
 import Nav from "@/components/Nav";
 import { createClient } from "@/lib/supabase/server";
+
+const sans = DM_Sans({
+  subsets: ["latin"],
+  variable: "--font-dm",
+  weight: ["400", "500", "600", "700"],
+});
 
 export const metadata: Metadata = {
   title: "HANUP OS",
@@ -27,11 +34,11 @@ export default async function RootLayout({
   }
 
   return (
-    <html lang="fr">
-      <body className="min-h-screen bg-gray-50 text-gray-900 antialiased">
+    <html lang="fr" className={sans.variable}>
+      <body className={sans.className + " min-h-screen antialiased"}>
         <div className="md:flex md:min-h-screen">
           <Nav workspaceName={workspaceName} />
-          <main className="flex-1 p-6 pb-24 md:pb-6">{children}</main>
+          <main className="min-w-0 flex-1 px-4 py-6 pb-28 md:px-8 md:py-8">{children}</main>
         </div>
       </body>
     </html>

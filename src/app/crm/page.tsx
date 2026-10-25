@@ -4,7 +4,7 @@ import ProspectForm from "@/components/crm/ProspectForm";
 import ProspectImport from "@/components/crm/ProspectImport";
 import SubscriptionForm from "@/components/crm/SubscriptionForm";
 import MigrationNotice from "@/components/MigrationNotice";
-import { stageLabel, subscriptionLabel } from "@/lib/crm";
+import { STAGES, stageLabel, subscriptionLabel } from "@/lib/crm";
 import { formatEuros } from "@/lib/format";
 import { pipelineSnapshot, revenueKpis, type SubscriptionInput } from "@/lib/kpi/formulas";
 import { periodFrom } from "@/lib/kpi/periods";
@@ -115,10 +115,19 @@ export default async function CrmPage({
   return (
     <div className="space-y-10">
       <div>
-        <h1 className="text-2xl font-semibold">CRM commercial</h1>
-        <p className="mt-1 text-gray-600">
+        <p className="eyebrow">Commercial</p>
+        <h1 className="mt-1">CRM</h1>
+        <p className="mt-1 text-sm text-[#5c6b80]">
           {revenue.payingCustomers} client{revenue.payingCustomers > 1 ? "s" : ""} payant{revenue.payingCustomers > 1 ? "s" : ""} · MRR saisi {formatEuros(revenue.mrrCents)}
         </p>
+      </div>
+      <div className="grid grid-cols-2 gap-2 md:grid-cols-3 xl:grid-cols-5">
+        {STAGES.map((stage, index) => (
+          <div key={stage.value} className="min-w-0 rounded border border-gray-200 bg-white p-3" style={{ borderTop: "4px solid " + ["#3b5bdb", "#0f8f8a", "#d39212", "#e24e34", "#c2255c"][index % 5] }}>
+            <div className="text-2xl font-semibold">{pipeline[stage.value] ?? 0}</div>
+            <div className="text-xs font-medium leading-snug text-[#5c6b80]">{stage.label}</div>
+          </div>
+        ))}
       </div>
 
       <form className="flex flex-wrap gap-2" method="get">

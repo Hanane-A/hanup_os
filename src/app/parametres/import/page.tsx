@@ -4,7 +4,13 @@ import MigrationNotice from "@/components/MigrationNotice";
 import { isMissingRelation } from "@/lib/supabase/errors";
 import { getAppContext } from "@/lib/workspace";
 
-export default async function ImportPage() {
+export default async function ImportPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ week?: string }>;
+}) {
+  const { week } = await searchParams;
+  const weekStart = week && /^\d{4}-\d{2}-\d{2}$/.test(week) ? week : "";
   const ctx = await getAppContext();
   if (!ctx) return <p>Aucun workspace trouvé.</p>;
   const { supabase, user, workspace } = ctx;
@@ -30,15 +36,17 @@ export default async function ImportPage() {
         Retour aux paramètres
       </Link>
       <div>
-        <h1 className="text-2xl font-semibold">Importer un emploi du temps</h1>
-        <p className="mt-1 max-w-2xl text-gray-600">
-          Le fichier reste sur ton navigateur. Un CSV est lu ici. Un PDF ou une image ne part pas vers un service d&apos;OCR : tu saisis les créneaux, puis tu confirmes. Rien n&apos;est enregistré avant cette confirmation.
+        <p className="eyebrow">Cette semaine</p>
+        <h1 className="mt-1">Importer resto et cours</h1>
+        <p className="mt-1 max-w-2xl text-sm text-[#5c6b80]">
+          Ajoute les shifts et les cours qui changent, corrige les dates, puis confirme. Rien n&apos;est enregistré avant. Un CSV est lu ici. Un PDF ou une image ne part pas vers un service d&apos;OCR : tu recopies les créneaux.
         </p>
       </div>
       <ScheduleImport
         workspaceId={workspace.id}
         userId={user.id}
         timeZone={workspace.timezone}
+        weekStart={weekStart}
         existing={(events ?? []).map((event) => ({
           title: event.title,
           eventType: event.event_type,

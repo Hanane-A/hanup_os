@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
+import { DateTimeField } from "@/components/ui/WhenPicker";
 
 const inputClass = "mt-1 w-full rounded border border-gray-300 px-3 py-2";
 
@@ -62,11 +63,11 @@ export default function TimeEntryForm({
       <div className="mt-3 grid gap-3 sm:grid-cols-2">
         <label className="text-sm font-medium">
           Début
-          <input type="datetime-local" required value={start} onChange={(e) => setStart(e.target.value)} className={inputClass} />
+          <DateTimeField value={start} onChange={setStart} />
         </label>
         <label className="text-sm font-medium">
           Fin
-          <input type="datetime-local" required value={end} onChange={(e) => setEnd(e.target.value)} className={inputClass} />
+          <DateTimeField value={end} onChange={setEnd} />
         </label>
         <label className="text-sm font-medium sm:col-span-2">
           Tâche

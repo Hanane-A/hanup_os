@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8" />
+<title>HANUP OS — Guide d'utilisation</title>
+<style>
+  @page { size: A4; margin: 16mm 16mm 18mm; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    font-family: "Segoe UI", "DM Sans", sans-serif;
+    color: #14233a;
+    font-size: 11pt;
+    line-height: 1.45;
+    background: #fff;
+  }
+  h1 { font-size: 28pt; line-height: 1.05; letter-spacing: -0.03em; margin: 0 0 8px; }
+  h2 { font-size: 16pt; letter-spacing: -0.02em; margin: 0 0 8px; page-break-after: avoid; }
+  h3 { font-size: 12pt; margin: 14px 0 4px; page-break-after: avoid; }
+  p { margin: 0 0 8px; }
+  ul, ol { margin: 0 0 10px; padding-left: 18px; }
+  li { margin: 0 0 4px; }
+  .cover {
+    height: 250mm;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    page-break-after: always;
+  }
+  .kicker {
+    color: #0f8f8a;
+    font-size: 10pt;
+    font-weight: 700;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+  }
+  .rule { height: 4px; width: 72px; background: #e24e34; border-radius: 4px; margin: 16px 0; }
+  .lead { font-size: 13pt; max-width: 150mm; color: #24344d; }
+  .foot { color: #5c6b80; font-size: 10pt; }
+  section { page-break-inside: auto; }
+  .block { break-inside: avoid; margin-bottom: 12px; }
+  .card {
+    border: 1px solid #d7e0ea;
+    border-radius: 12px;
+    padding: 10px 12px;
+    margin: 8px 0 12px;
+    break-inside: avoid;
+  }
+  .card strong { display: block; margin-bottom: 2px; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .tag {
+    display: inline-block;
+    border-radius: 999px;
+    padding: 1px 8px;
+    font-size: 9pt;
+    font-weight: 700;
+    background: #e7f7f6;
+    color: #0f8f8a;
+  }
+  .warn {
+    background: #fff6e8;
+    border: 1px solid #f0d7a2;
+    border-radius: 12px;
+    padding: 10px 12px;
+    break-inside: avoid;
+  }
+  table { width: 100%; border-collapse: collapse; margin: 8px 0 12px; font-size: 10pt; }
+  th, td { text-align: left; vertical-align: top; padding: 6px 8px; border-bottom: 1px solid #e4ebf3; }
+  th { font-size: 9pt; letter-spacing: 0.04em; text-transform: uppercase; color: #5c6b80; }
+  .page { page-break-before: always; }
+  a { color: #0f8f8a; text-decoration: none; }
+</style>
+</head>
+<body>
+
+<section class="cover">
+  <div>
+    <div class="kicker">HANUP OS</div>
+    <div class="rule"></div>
+    <h1>Guide d'utilisation</h1>
+    <p class="lead">Comment tenir une semaine réelle : cours, restaurant, sport, et le temps pour faire avancer le projet.</p>
+  </div>
+  <div class="foot">
+    <p>Document pour l'usage quotidien. Il décrit l'application telle qu'elle fonctionne aujourd'hui.</p>
+    <p>Octobre 2026</p>
+  </div>
+</section>
+
+<section>
+  <p class="kicker">01</p>
+  <h2>À quoi sert HANUP OS</h2>
+  <p>HANUP OS est un système de semaine. Il sert à décider, chaque dimanche, où va le temps, puis à mesurer si la semaine a été tenue.</p>
+  <p>Il est fait pour une personne qui mène en même temps des études, un travail en horaires variables et un projet. Le planning n'est pas un calendrier vide à remplir à la main. Tu poses d'abord ce qui est déjà pris, tu listes le travail à faire, et l'application propose où le placer.</p>
+  <div class="grid">
+    <div class="card"><strong>Ce qu'il fait bien</strong>Contraindre la semaine par les vrais horaires, placer les tâches, imprimer une affiche, suivre la réalisation, les objectifs et le commercial.</div>
+    <div class="card"><strong>Ce qu'il ne fait pas</strong>Il ne remplace pas un espace de notes libres, une base documentaire, ni un outil de collaboration pour une grande équipe. Les pages et les bases Notion restent utiles pour écrire et classer. HANUP sert à exécuter la semaine.</div>
+  </div>
+  <div class="warn">
+    <strong>Une règle à retenir.</strong> Changer un créneau ou une tâche ne réécrit pas tout seul un planning déjà généré. Tu génères une nouvelle version, puis tu déplaces les blocs si besoin.
+  </div>
+</section>
+
+<section class="page">
+  <p class="kicker">02</p>
+  <h2>Le dimanche, dans l'ordre</h2>
+  <p>Ouvre <strong>Planning</strong>. La semaine affichée part du lundi.</p>
+  <ol>
+    <li><strong>Créneaux.</strong> Vérifie le sommeil, le sport, les cours fixes et les heures « Prospérer ». Prospérer est le temps où HANUP a le droit de poser ton travail.</li>
+    <li><strong>Importer resto et cours.</strong> Ajoute les shifts et les cours qui changent cette semaine. Corrige les dates. Confirme. Rien n'est enregistré avant la confirmation.</li>
+    <li><strong>Tâches.</strong> Ajoute ce que tu dois vraiment produire, avec une durée et une priorité.</li>
+    <li><strong>Générer.</strong> Lis la charge, les tâches non placées, puis enregistre le brouillon.</li>
+    <li><strong>Planning.</strong> Déplace, marque Fait ou Reporter. Valide quand la semaine te convient.</li>
+    <li><strong>Imprimer l'affiche</strong> en A3 paysage et colle-la devant le bureau.</li>
+    <li>Chaque soir, ouvre <strong>Bilan</strong> et dis ce qui a été fait.</li>
+  </ol>
+  <h3>Carte de l'application</h3>
+  <table>
+    <tr><th>Menu</th><th>Rôle</th></tr>
+    <tr><td>Dashboard</td><td>La semaine en un coup d'œil : charge, tâches à tenir, objectifs, commercial, produits.</td></tr>
+    <tr><td>Performance</td><td>Réalisation, engagements, revenu récurrent, indicateurs par produit.</td></tr>
+    <tr><td>Planning</td><td>La semaine éditée : créneaux et tâches sur les mêmes jours.</td></tr>
+    <tr><td>Planifier</td><td>La proposition du moteur, avant enregistrement.</td></tr>
+    <tr><td>Créneaux</td><td>Les horaires qui reviennent.</td></tr>
+    <tr><td>Importer</td><td>Les shifts et les cours de cette semaine.</td></tr>
+    <tr><td>Tâches</td><td>Le travail à placer.</td></tr>
+    <tr><td>Bilan</td><td>La clôture du jour, et le temps saisi.</td></tr>
+    <tr><td>Objectifs</td><td>Les résultats que tu suis.</td></tr>
+    <tr><td>CRM</td><td>Prospects, pipeline, abonnements.</td></tr>
+    <tr><td>Projets</td><td>Les dossiers auxquels rattacher les tâches.</td></tr>
+    <tr><td>Paramètres</td><td>Profil, fuseau, événements ponctuels, membres.</td></tr>
+  </table>
+</section>
+
+<section class="page">
+  <p class="kicker">03</p>
+  <h2>Tâches</h2>
+  <p>Une tâche est une unité de travail avec un titre, une priorité de 1 à 4, et une durée estimée entre 5 minutes et 24 heures. La priorité 1 passe devant.</p>
+  <ol>
+    <li>Ouvre <strong>Tâches</strong>.</li>
+    <li>Renseigne le titre, le projet si tu en as un, la priorité, la durée.</li>
+    <li>L'échéance est facultative. Si tu la poses, le moteur essaie de finir avant.</li>
+    <li>Coche « Se répète chaque semaine une fois terminée » seulement pour une habitude, pas pour un travail unique.</li>
+  </ol>
+  <p>Les statuts sont : à faire, en cours, fait, reporté, annulé. Seules les tâches à faire, en cours ou reportées entrent dans la génération.</p>
+  <div class="card">
+    <strong>Depuis le planning</strong>
+    Fait met la tâche en fait. Reporter la sort du planning et la laisse à replacer. Déplacer change l'heure du bloc sans changer le contenu de la tâche.
+  </div>
+  <p>Une tâche trop longue est coupée en blocs. Le moteur vise des blocs de 30 minutes à 2 heures, avec une marge de 10 minutes entre deux, et un plafond de 6 heures de travail placé par jour.</p>
+</section>
+
+<section>
+  <p class="kicker">04</p>
+  <h2>Créneaux</h2>
+  <p>Les créneaux décrivent la semaine type. Tu les retrouves dans <strong>Créneaux</strong>, aussi depuis le planning.</p>
+  <table>
+    <tr><th>Type</th><th>Effet sur le planning</th></tr>
+    <tr><td>Restaurant, Cours, Sport, Sommeil, Repas, Transport, Repos, Personnel</td><td>Ce temps est pris. Les tâches n'y sont pas placées.</td></tr>
+    <tr><td>Prospérer</td><td>C'est la fenêtre de travail. HANUP ne place tes tâches que dedans, puis retire ce qui est déjà pris.</td></tr>
+  </table>
+  <ol>
+    <li>Choisis le type. L'heure proposée change avec le type : resto 18:00–23:00, cours 08:00–12:00, sport 07:00–08:00, prospérer 09:00–12:00, sommeil 23:00–07:00.</li>
+    <li>Choisis un ou plusieurs jours.</li>
+    <li>Règle le début et la fin avec la grille d'heures, par pas de 5 minutes.</li>
+    <li>Pose « À partir du ». Avant cette date, le créneau n'existe pas. « Jusqu'au » est facultatif.</li>
+    <li>Pour le sommeil qui passe minuit, mets une fin plus tôt que le début, par exemple 23:00 à 07:00.</li>
+  </ol>
+  <p>Chaque carte de jour se modifie ou se supprime. Le calendrier et la grille d'heures remplacent les champs du navigateur.</p>
+  <div class="warn">Si aucune plage Prospérer n'existe, le moteur considère comme libre tout le temps qui n'est pas bloqué, y compris très tôt et très tard. Pose au moins une plage Prospérer.</div>
+</section>
+
+<section class="page">
+  <p class="kicker">05</p>
+  <h2>Importer le restaurant et les cours</h2>
+  <p>Les shifts et les cours qui changent chaque semaine ne vont pas dans les créneaux récurrents. Ils vont dans <strong>Importer</strong>.</p>
+  <ol>
+    <li>Depuis le planning, clique <strong>Importer resto et cours</strong>. La date de départ est le lundi de la semaine affichée.</li>
+    <li><strong>Ajouter un shift resto</strong> préremplit « Shift restaurant », type Restaurant, 18:00–23:00.</li>
+    <li><strong>Ajouter un cours</strong> préremplit 08:00–12:00.</li>
+    <li><strong>Autre créneau</strong> sert pour un rendez-vous ou une indisponibilité.</li>
+    <li>Ouvre la date et l'heure, corrige le jour réel, le titre, le type.</li>
+    <li>Tu peux enchaîner plusieurs lignes.</li>
+    <li>Clique <strong>Confirmer les créneaux</strong>. Avant ça, rien n'est enregistré.</li>
+  </ol>
+  <p>Un CSV de la semaine peut être lu sur place. Un PDF ou une photo n'est pas envoyé à un service de lecture automatique : tu recopies les horaires, puis tu confirmes.</p>
+  <p>Un doublon n'est pas importé. Un chevauchement avec un événement déjà confirmé est signalé et n'est pas enregistré tant qu'il reste en conflit.</p>
+  <p>Ces créneaux apparaissent ensuite sur le planning et sur l'affiche, à côté des tâches.</p>
+</section>
+
+<section>
+  <p class="kicker">06</p>
+  <h2>Générer, éditer, valider</h2>
+  <h3>Générer</h3>
+  <p><strong>Planifier</strong> calcule une proposition. Elle tient compte des créneaux, des événements confirmés, des tâches ouvertes, de l'heure actuelle, et des blocs déjà passés ou déjà faits : ceux-là ne bougent pas.</p>
+  <p>Lis trois choses avant d'enregistrer :</p>
+  <ul>
+    <li>le temps libre, le temps demandé, le temps placé ;</li>
+    <li>les avertissements, surtout la surcharge ;</li>
+    <li>les tâches non placées, avec la raison : pas assez de temps, échéance impossible, plafond du jour, ou tâche invalide.</li>
+  </ul>
+  <p>Enregistre le brouillon. Tu reviens sur <strong>Planning</strong>.</p>
+  <h3>Éditer</h3>
+  <p>Chaque journée montre les créneaux fixes et les blocs de tâches, dans l'ordre des heures. Un bloc de brouillon ou de proposition a trois actions :</p>
+  <ul>
+    <li><strong>Fait</strong> — la tâche est terminée ;</li>
+    <li><strong>Reporter</strong> — le bloc quitte la semaine, la tâche reste à replacer ;</li>
+    <li><strong>Déplacer</strong> — tu choisis le jour, le début et la fin.</li>
+  </ul>
+  <p>Un déplacement est refusé s'il est dans le passé, s'il dure moins de 15 minutes ou plus de 8 heures, ou s'il chevauche un autre bloc. S'il empiète sur un cours, un shift, le sommeil ou un événement, l'application le signale. Un second clic sur Confirmer l'enregistre quand même, si tu assumes le chevauchement.</p>
+  <h3>Valider</h3>
+  <p>Valider fige cette version. Elle ne se modifie plus. Pour la changer, tu génères une nouvelle version, puis tu la valides. L'ancienne validée ne saute pas toute seule.</p>
+</section>
+
+<section class="page">
+  <p class="kicker">07</p>
+  <h2>L'affiche du bureau</h2>
+  <p>Depuis le planning, <strong>Imprimer l'affiche</strong>. Le format est l'A3, en paysage par défaut. Le portrait existe, toujours en A3.</p>
+  <p>La feuille contient :</p>
+  <ul>
+    <li>la plage de la semaine et ton nom ;</li>
+    <li>trois objectifs, à cocher ;</li>
+    <li>les sept jours, avec les créneaux, les shifts, les cours et les tâches ;</li>
+    <li>une case à cocher sur chaque tâche ;</li>
+    <li>« À caser », pour ce qui n'a pas trouvé de place ;</li>
+    <li>« Dimanche soir » : ce que tu gardes, ce que tu changes.</li>
+  </ul>
+  <p>Dans la fenêtre d'impression, le papier doit être <strong>A3</strong> et l'orientation <strong>paysage</strong>. Choisis aussi d'imprimer les couleurs de fond, sinon le dimanche et les filets de priorité sortent en gris.</p>
+  <p>Le dimanche est en corail pour le repérer de loin. Les tâches gardent une barre de priorité. Les créneaux gardent leur couleur : resto, cours, sport, sommeil, prospérer.</p>
+</section>
+
+<section>
+  <p class="kicker">08</p>
+  <h2>Bilan, objectifs, mesure</h2>
+  <h3>Bilan du jour</h3>
+  <p>Le soir, ouvre <strong>Bilan</strong>. Tu vois ce qui était prévu aujourd'hui. Tu notes ce qui est fait, ce qui glisse, et tu peux saisir un temps réel. Un temps qui en chevauche un autre est refusé. Si tu remplis le bilan à la main, ce temps-là compte pour le focus du jour, devant le chronomètre.</p>
+  <h3>Objectifs</h3>
+  <p>Un objectif a un titre, une cible, une unité et des dates. Il peut être le tien ou collectif. Le tableau de bord montre l'avancement. Les trois objectifs actifs les plus utiles montent sur l'affiche.</p>
+  <h3>Performance</h3>
+  <p>Trois lectures :</p>
+  <ul>
+    <li><strong>Réalisation</strong> — tâches faites parmi celles qui devaient l'être. Annulées et reportées sortent du calcul. En cours compte comme partiel.</li>
+    <li><strong>Engagements</strong> — ce qui était prévu et n'a pas été sauté.</li>
+    <li><strong>Revenu récurrent</strong> — abonnements payants, nets de remise. Essai, pause, suspension, résiliation et expiration comptent zéro.</li>
+  </ul>
+  <p>Les indicateurs produit se saisissent à la main. Aucun nom de produit n'est codé en dur dans les calculs.</p>
+</section>
+
+<section class="page">
+  <p class="kicker">09</p>
+  <h2>Le projet : CRM et projets</h2>
+  <h3>CRM</h3>
+  <p>Un prospect est un compte avec des opportunités. Le pipeline va d'Identifié à Gagné ou Perdu, en passant par le contact, la réponse, la qualification, le rendez-vous, la démo et l'essai.</p>
+  <p>Sur une opportunité tu peux noter le canal, la qualification et la prochaine action. Un appel, un email, un message ou une relance s'ajoute comme activité.</p>
+  <p>Un abonnement porte un prix, une remise éventuelle, une source et un statut : essai, payant, en retard, en pause, suspendu, résilié, expiré. Le revenu du dashboard et de la performance vient de là.</p>
+  <p>Tu peux aussi importer une liste de prospects en CSV.</p>
+  <h3>Projets</h3>
+  <p>Un projet regroupe des tâches. En rattachant une tâche à un projet, tu retrouves ensuite la charge dans la performance filtrée par projet.</p>
+</section>
+
+<section>
+  <p class="kicker">10</p>
+  <h2>Ce qui est relié</h2>
+  <table>
+    <tr><th>Tu modifies</th><th>Ce qui suit</th></tr>
+    <tr><td>Une tâche ouverte</td><td>Elle entre dans la prochaine génération. Le dashboard et « À caser » la voient.</td></tr>
+    <tr><td>Fait ou Reporter sur un bloc</td><td>Le statut de la tâche change. Reporter retire le bloc.</td></tr>
+    <tr><td>Un créneau ou un import confirmé</td><td>La semaine affichée et l'affiche se mettent à jour. La proposition déjà enregistrée, elle, attend une nouvelle génération.</td></tr>
+    <tr><td>Un déplacement de bloc</td><td>L'heure du bloc change. Les autres blocs et les créneaux protégés sont vérifiés.</td></tr>
+    <tr><td>Un objectif actif</td><td>Le dashboard et l'affiche le montrent.</td></tr>
+    <tr><td>Un abonnement payant</td><td>Le revenu récurrent du dashboard et de la performance change.</td></tr>
+    <tr><td>Le bilan du soir</td><td>La performance et le focus du jour s'en servent.</td></tr>
+  </table>
+  <h3>Dates et heures</h3>
+  <p>Partout où tu poses un horaire de travail — créneau, import, déplacement, échéance, temps saisi — tu ouvres un calendrier ou une grille d'heures. L'heure se choisit d'abord, les minutes ensuite, de 5 en 5. Effacer retire une date facultative.</p>
+  <h3>Fuseau</h3>
+  <p>Le fuseau du workspace se règle dans <strong>Paramètres</strong>, puis Profil. Les heures du planning sont affichées dans ce fuseau.</p>
+</section>
+
+<section class="page">
+  <p class="kicker">11</p>
+  <h2>Dépannage court</h2>
+  <div class="block">
+    <h3>Le lundi est vide alors que le créneau existe</h3>
+    <p>Regarde « À partir du ». Un créneau ne remplit pas les jours d'avant cette date. Recule la date, ou attends la semaine suivante.</p>
+  </div>
+  <div class="block">
+    <h3>Mes tâches ne se placent pas</h3>
+    <p>Vérifie qu'une plage Prospérer couvre des heures encore libres, que la tâche n'est pas faite ou annulée, et que sa durée tient dans le temps restant. Lis la raison dans « Tâches non placées ».</p>
+  </div>
+  <div class="block">
+    <h3>J'ai changé un shift et l'ancien bloc est resté</h3>
+    <p>Normal. Génère à nouveau. Les blocs déjà faits ou déjà passés restent où ils sont.</p>
+  </div>
+  <div class="block">
+    <h3>L'impression sort en A4</h3>
+    <p>Dans la fenêtre du navigateur, papier A3, paysage, arrière-plans graphiques activés.</p>
+  </div>
+  <div class="block">
+    <h3>Un champ commercial refuse de s'enregistrer</h3>
+    <p>Certaines précisions — remise, pause, canal, objectif collectif — attendent une mise à jour de la base. Le reste de l'application continue de fonctionner. Le message à l'écran le dit quand c'est le cas.</p>
+  </div>
+  <div class="card">
+    <strong>En une phrase</strong>
+    Le dimanche tu poses la vie réelle, tu listes le travail, tu génères, tu corriges, tu imprimes. Le soir tu dis ce qui a été tenu. Le dashboard te montre si la semaine sert le projet.
+  </div>
+</section>
+
+</body>
+</html>

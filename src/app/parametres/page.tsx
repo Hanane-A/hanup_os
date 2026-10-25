@@ -8,8 +8,8 @@ const links = [
   },
   {
     href: "/parametres/disponibilites",
-    title: "Disponibilités récurrentes",
-    text: "École, travail, transport, sommeil, repas, sport.",
+    title: "Créneaux récurrents",
+    text: "Restaurant, cours, sport, sommeil et heures pour prospérer.",
   },
   {
     href: "/parametres/evenements",
@@ -18,8 +18,8 @@ const links = [
   },
   {
     href: "/parametres/import",
-    title: "Importer un emploi du temps",
-    text: "CSV, ou saisie après un PDF ou une image.",
+    title: "Importer resto et cours",
+    text: "Shifts et cours de la semaine, depuis un CSV ou saisis à la main.",
   },
   {
     href: "/parametres/membres",

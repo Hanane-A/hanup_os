@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { zonedToUtc } from "@/lib/planning/recurrence";
 import { EVENT_TYPES } from "@/lib/events";
+import { DateTimeField } from "@/components/ui/WhenPicker";
 
 const inputClass = "mt-1 w-full rounded border border-gray-300 px-3 py-2";
 
@@ -119,27 +120,13 @@ export default function EventForm({
           <label htmlFor="ev-start" className="block text-sm font-medium">
             Début
           </label>
-          <input
-            id="ev-start"
-            type="datetime-local"
-            required
-            value={start}
-            onChange={(e) => setStart(e.target.value)}
-            className={inputClass}
-          />
+          <DateTimeField id="ev-start" value={start} onChange={setStart} />
         </div>
         <div>
           <label htmlFor="ev-end" className="block text-sm font-medium">
             Fin
           </label>
-          <input
-            id="ev-end"
-            type="datetime-local"
-            required
-            value={end}
-            onChange={(e) => setEnd(e.target.value)}
-            className={inputClass}
-          />
+          <DateTimeField id="ev-end" value={end} onChange={setEnd} />
         </div>
       </div>
       {error && (
