@@ -137,3 +137,16 @@ export function formatMetricValue(key: string, value: number): string {
 export function metricLabel(key: string): string {
   return METRICS.find((m) => m.key === key)?.label ?? key;
 }
+
+// Période de calcul d'un objectif relié à une métrique :
+// du début de période (ou de sa création) jusqu'à la fin de période, sans dépasser aujourd'hui.
+export function objectiveWindow(
+  periodStart: string | null,
+  periodEnd: string | null,
+  createdDay: string,
+  today: string
+): { from: string; to: string } {
+  const from = periodStart ?? createdDay;
+  const to = periodEnd && periodEnd < today ? periodEnd : today;
+  return { from, to: to < from ? from : to };
+}

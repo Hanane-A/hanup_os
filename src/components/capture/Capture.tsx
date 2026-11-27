@@ -10,8 +10,9 @@ import { ACTIVITY_TYPES } from "@/lib/crm";
 import { BOOST_RULES, COMMERCIAL_ACTION_TYPES } from "@/lib/boost/score";
 import { isMissingColumn, isMissingRelation } from "@/lib/supabase/errors";
 import TransactionForm from "@/components/tresor/TransactionForm";
+import DecisionForm from "@/components/decisions/DecisionForm";
 
-type Mode = "menu" | "done" | "task" | "commercial" | "focus" | "idea" | "expense" | "income";
+type Mode = "menu" | "done" | "task" | "commercial" | "focus" | "idea" | "expense" | "income" | "decision";
 
 type OpenTask = { id: string; title: string; priority: number };
 type Prospect = { opportunityId: string; accountId: string; productId: string | null; label: string };
@@ -26,6 +27,7 @@ const ACTIONS: { mode: Exclude<Mode, "menu">; title: string; hint: string }[] = 
   { mode: "income", title: "Revenu", hint: "Salaire, pourboire, vente" },
   { mode: "task", title: "Nouvelle tâche", hint: "À faire plus tard" },
   { mode: "idea", title: "Idée de contenu", hint: "Pour les réseaux" },
+  { mode: "decision", title: "Décision", hint: "Ce que je choisis et pourquoi" },
 ];
 
 const COMMERCIAL_TYPES = ACTIVITY_TYPES.filter((type) => COMMERCIAL_ACTION_TYPES.has(type.value));
@@ -594,6 +596,16 @@ export default function Capture({
                 Enregistrer · +{BOOST_RULES.commercialActionPoints} pts
               </button>
             </form>
+          ) : mode === "decision" ? (
+            <DecisionForm
+              workspaceId={workspaceId}
+              userId={userId}
+              subjects={["Général", ...products.map((p) => p.name), "Argent", "Contenu et réseaux", "Stratégie"]}
+              onSaved={(text) => {
+                setSuccess({ text, points: 0 });
+                router.refresh();
+              }}
+            />
           ) : mode === "expense" || mode === "income" ? (
             moneyAccounts.length === 0 ? (
               <p className="mono text-[12px] text-[#8f8f89]">Ouvre d&apos;abord le Trésor une fois pour créer tes comptes.</p>

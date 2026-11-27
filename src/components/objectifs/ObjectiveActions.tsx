@@ -9,11 +9,15 @@ export default function ObjectiveActions({
   current,
   target,
   status,
+  auto = false,
+  autoReached = false,
 }: {
   id: string;
   current: number;
   target: number | null;
   status: string;
+  auto?: boolean;
+  autoReached?: boolean;
 }) {
   const router = useRouter();
   const [value, setValue] = useState(String(current));
@@ -39,6 +43,27 @@ export default function ObjectiveActions({
       return;
     }
     router.refresh();
+  }
+
+  if (auto) {
+    return (
+      <div className="flex flex-wrap items-center gap-2">
+        <span className="mono text-[11px] text-[#8f8f89]">Calculé automatiquement</span>
+        {autoReached && (
+          <button onClick={() => save("achieved")} disabled={loading} className="rounded border border-gray-300 px-3 py-1 text-sm">
+            Clore comme atteint
+          </button>
+        )}
+        <button onClick={() => save("archived")} disabled={loading} className="rounded border border-gray-300 px-3 py-1 text-sm">
+          Archiver
+        </button>
+        {error && (
+          <p role="alert" className="text-sm text-red-600">
+            {error}
+          </p>
+        )}
+      </div>
+    );
   }
 
   return (

@@ -26,7 +26,7 @@ import { cashPosition, monthTotals } from "@/lib/finance/money";
 import { incomeBySource, runwayMonths } from "@/lib/finance/revenue";
 import { forecast } from "@/lib/finance/forecast";
 import { loadExperiments, loadMetricData } from "@/lib/strategy/load";
-import { computeMetric, evaluate, formatMetricValue } from "@/lib/strategy/metrics";
+import { computeMetric, evaluate, formatMetricValue, objectiveWindow } from "@/lib/strategy/metrics";
 
 const HISTORY_DAYS = 90;
 const STRIP_DAYS = 14;
@@ -100,7 +100,7 @@ export default async function Cockpit() {
       .gte("start_at", sinceIso),
     supabase
       .from("objectives")
-      .select("id, title, current_value, target_value, unit")
+      .select("id, title, current_value, target_value, unit, metric_key, metric_filter, period_start, period_end, created_at")
       .eq("status", "active")
       .order("period_end", { ascending: true, nullsFirst: false })
       .limit(5),
@@ -158,6 +158,23 @@ export default async function Cockpit() {
     const value = experimentMetricData ? computeMetric(e.metricKey, e.metricFilter, e.startDate, end, experimentMetricData, manual) : 0;
     return { e, value, evaluation: evaluate(value, e.targetValue, e.startDate, e.endDate, today) };
   });
+
+  // Objectifs reliés à une métrique : valeur calculée sur leur période.
+  const objectiveRows = objectivesRes.data ?? [];
+  const autoObjectives = objectiveRows.filter((o) => o.metric_key);
+  const objectiveWindows = new Map<string, { from: string; to: string }>(
+    autoObjectives.map((o) => [
+      o.id,
+      objectiveWindow(o.period_start ?? null, o.period_end ?? null, dayKey(new Date(o.created_at).getTime(), tz), today),
+    ])
+  );
+  const objectiveFrom = [...objectiveWindows.values()].reduce((min, w) => (w.from < min ? w.from : min), today);
+  const objectiveData = autoObjectives.length ? await loadMetricData(ctx, objectiveFrom, today) : null;
+  const objectiveValue = new Map<string, number>();
+  for (const o of autoObjectives) {
+    const w = objectiveWindows.get(o.id)!;
+    objectiveValue.set(o.id, objectiveData ? computeMetric(o.metric_key, o.metric_filter ?? {}, w.from, w.to, objectiveData) : 0);
+  }
 
   const tasks = tasksRes.data ?? [];
   const reviews = reviewsRes.data ?? [];
@@ -549,14 +566,16 @@ export default async function Cockpit() {
             <ul className="space-y-4">
               {(objectivesRes.data ?? []).map((objective) => {
                 const target = objective.target_value === null ? null : Number(objective.target_value);
-                const current = Number(objective.current_value);
+                const auto = Boolean(objective.metric_key);
+                const current = auto ? objectiveValue.get(objective.id) ?? 0 : Number(objective.current_value);
+                const fmt = (v: number) => (auto ? formatMetricValue(objective.metric_key, v) : String(v));
                 const width = target && target > 0 ? Math.min(100, Math.round((current / target) * 100)) : 0;
                 return (
                   <li key={objective.id} className="space-y-1.5">
                     <div className="flex justify-between gap-3 text-sm">
                       <span>{objective.title}</span>
                       <span className="mono shrink-0 text-[12px] text-[#8f8f89]">
-                        {target === null ? "sans cible" : current + " / " + target + (objective.unit ? " " + objective.unit : "")}
+                        {target === null ? "sans cible" : fmt(current) + " / " + fmt(target) + (!auto && objective.unit ? " " + objective.unit : "")}
                       </span>
                     </div>
                     <div className="h-1 rounded-sm bg-[#232326]">

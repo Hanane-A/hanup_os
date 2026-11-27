@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { computeMetric, evaluate, formatMetricValue, successRate, type MetricData } from "./metrics";
+import { computeMetric, evaluate, formatMetricValue, objectiveWindow, successRate, type MetricData } from "./metrics";
 
 const data: MetricData = {
   activities: [
@@ -90,5 +90,13 @@ describe("successRate et format", () => {
   });
   it("formate le temps en heures", () => {
     expect(formatMetricValue("focus_minutes", 95)).toBe("1 h 35");
+  });
+});
+
+
+describe("objectiveWindow", () => {
+  it("borne la période à aujourd'hui et part de la création sans date de début", () => {
+    expect(objectiveWindow("2026-11-01", "2026-12-31", "2026-10-20", "2026-11-27")).toEqual({ from: "2026-11-01", to: "2026-11-27" });
+    expect(objectiveWindow(null, "2026-11-15", "2026-11-03", "2026-11-27")).toEqual({ from: "2026-11-03", to: "2026-11-15" });
   });
 });
