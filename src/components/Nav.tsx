@@ -24,7 +24,7 @@ const groups: Group[] = [
     label: "Argent",
     items: [
       { href: "/tresor", label: "Trésor" },
-      { href: "#revenus", label: "Revenus", soon: "2.4" },
+      { href: "/revenus", label: "Revenus" },
     ],
   },
   {

@@ -23,6 +23,7 @@ import { addDays, weekdayOf } from "@/lib/planning/recurrence";
 import { getAppContext } from "@/lib/workspace";
 import { loadFinance } from "@/lib/finance/load";
 import { cashPosition, monthTotals } from "@/lib/finance/money";
+import { incomeBySource, runwayMonths } from "@/lib/finance/revenue";
 
 const HISTORY_DAYS = 90;
 const STRIP_DAYS = 14;
@@ -111,6 +112,11 @@ export default async function Cockpit() {
   const cash = finance.ready ? cashPosition(finance.accounts, finance.transactions) : null;
   const monthNet = finance.ready ? monthTotals(finance.transactions, today.slice(0, 7)).net : 0;
   const hasMoney = finance.ready && finance.accounts.some((a) => a.status === "active");
+  const runway = cash ? runwayMonths(cash.total, finance.transactions, today.slice(0, 7)) : null;
+  const activitySourceIds = new Set(finance.sources.filter((s) => s.countsAsActivity).map((s) => s.id));
+  const activityIncome = [...incomeBySource(finance.transactions, today.slice(0, 7)).entries()]
+    .filter(([id]) => id !== null && activitySourceIds.has(id))
+    .reduce((sum, [, cents]) => sum + cents, 0);
 
   const tasks = tasksRes.data ?? [];
   const reviews = reviewsRes.data ?? [];
@@ -366,7 +372,7 @@ export default async function Cockpit() {
         <Tile label="Focus semaine" value={formatHours(focusOn(daysSoFar))} delta={focusOn(daysSoFar) - focusOn(lastWeekDays)} deltaUnit=" min" />
         <Tile label="Actions commerciales" value={String(commercialOn(daysSoFar))} delta={commercialOn(daysSoFar) - commercialOn(lastWeekDays)} />
         <Tile label="En retard" value={String(late)} tone={late > 0 ? "down" : undefined} note="tâches" />
-        <Tile label="MRR HANUP" value={formatEuros(mrr)} note="abonnements saisis" />
+        <Tile label="Revenus d'activité" value={formatEuros(activityIncome)} tone={activityIncome > 0 ? "up" : undefined} note={"ce mois · MRR HANUP " + formatEuros(mrr)} />
         <Link href="/tresor" className="block bg-[#111113] p-4 hover:bg-[#141416]">
           <div className="label">Cash total</div>
           {cash && hasMoney ? (
@@ -375,6 +381,9 @@ export default async function Cockpit() {
               <div className={"mono mt-1 text-[11px] " + (monthNet >= 0 ? "text-[#00d678]" : "text-[#ff5a5f]")}>
                 net du mois {monthNet >= 0 ? "+" : "−"}
                 {formatEuros(Math.abs(monthNet))}
+              </div>
+              <div className={"mono text-[11px] " + (runway !== null && runway < 1 ? "text-[#ffb020]" : "text-[#8f8f89]")}>
+                autonomie {runway === null ? "—" : runway >= 24 ? "24+ mois" : runway.toFixed(1).replace(".", ",") + " mois"}
               </div>
             </>
           ) : (
