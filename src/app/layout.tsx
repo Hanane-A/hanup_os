@@ -1,4 +1,4 @@
-﻿import type { Metadata } from "next";
+import type { Metadata } from "next";
 import { DM_Sans } from "next/font/google";
 import "./globals.css";
 import Nav from "@/components/Nav";
@@ -12,7 +12,16 @@ const sans = DM_Sans({
 
 export const metadata: Metadata = {
   title: "HANUP OS",
-  description: "Weekly Performance Planner",
+  description: "Le Central : pilotage de toute l'activité",
+  icons: {
+    icon: [{ url: "/icon-192.png", sizes: "192x192", type: "image/png" }],
+    apple: [{ url: "/apple-touch-icon.png", sizes: "180x180" }],
+  },
+  appleWebApp: {
+    capable: true,
+    title: "HANUP OS",
+    statusBarStyle: "black",
+  },
 };
 
 export default async function RootLayout({
