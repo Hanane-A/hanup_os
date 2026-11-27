@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
@@ -111,8 +111,8 @@ export default function AvailabilityForm({
                 className="rounded-full px-3 py-2 text-sm font-semibold"
                 style={
                   on
-                    ? { background: tone?.edge ?? "#14233a", color: "#fff" }
-                    : { background: tone?.bg ?? "#f3f6fb", color: "#14233a" }
+                    ? { background: tone?.edge ?? "#e8e8e3", color: "#09090a" }
+                    : { background: tone?.bg ?? "#141417", color: "#e8e8e3", border: "1px solid " + (tone?.edge ?? "#2c2c30") }
                 }
               >
                 {type.label}

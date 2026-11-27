@@ -1,4 +1,5 @@
-﻿import Link from "next/link";
+import Link from "next/link";
+import AutoSubmitForm from "@/components/ui/AutoSubmitForm";
 import OpportunityRow from "@/components/crm/OpportunityRow";
 import ProspectForm from "@/components/crm/ProspectForm";
 import ProspectImport from "@/components/crm/ProspectImport";
@@ -123,14 +124,14 @@ export default async function CrmPage({
       </div>
       <div className="grid grid-cols-2 gap-2 md:grid-cols-3 xl:grid-cols-5">
         {STAGES.map((stage, index) => (
-          <div key={stage.value} className="min-w-0 rounded border border-gray-200 bg-white p-3" style={{ borderTop: "4px solid " + ["#3b5bdb", "#0f8f8a", "#d39212", "#e24e34", "#c2255c"][index % 5] }}>
+          <Link href={"/crm?stage=" + stage.value} key={stage.value} className="block min-w-0 rounded border border-gray-200 bg-white p-3" style={{ borderTop: "4px solid " + ["#6b8cff", "#00d678", "#ffb020", "#ff6a4d", "#ff5c9a"][index % 5] }}>
             <div className="text-2xl font-semibold">{pipeline[stage.value] ?? 0}</div>
             <div className="text-xs font-medium leading-snug text-[#5c6b80]">{stage.label}</div>
-          </div>
+          </Link>
         ))}
       </div>
 
-      <form className="flex flex-wrap gap-2" method="get">
+      <AutoSubmitForm className="flex flex-wrap gap-2">
         <input name="q" defaultValue={params.q ?? ""} placeholder="Rechercher" className="rounded border border-gray-300 px-3 py-2" />
         <select name="stage" defaultValue={params.stage ?? ""} className="rounded border border-gray-300 px-3 py-2">
           <option value="">Toutes les étapes</option>
@@ -148,8 +149,15 @@ export default async function CrmPage({
             </option>
           ))}
         </select>
-        <button className="rounded border border-gray-300 px-3 py-2">Filtrer</button>
-      </form>
+        <button className="rounded border border-gray-300 px-3 py-2">Chercher</button>
+      </AutoSubmitForm>
+
+      <details className="panel p-4">
+        <summary className="cursor-pointer font-semibold">+ Ajouter un prospect</summary>
+        <div className="mt-4">
+          <ProspectForm workspaceId={workspace.id} userId={user.id} products={products} />
+        </div>
+      </details>
 
       {opportunities.length === 0 ? (
         <p className="text-gray-600">Aucune opportunité ne correspond. Ajoute un prospect pour commencer.</p>
@@ -179,12 +187,6 @@ export default async function CrmPage({
         </ul>
       )}
 
-      <section className="rounded border border-gray-200 bg-white p-4">
-        <h2 className="text-lg font-semibold">Ajouter un prospect</h2>
-        <div className="mt-4">
-          <ProspectForm workspaceId={workspace.id} userId={user.id} products={products} />
-        </div>
-      </section>
 
       <section className="space-y-3">
         <h2 className="text-lg font-semibold">Abonnements</h2>
@@ -219,8 +221,8 @@ export default async function CrmPage({
         </p>
       </section>
 
-      <section className="rounded border border-gray-200 bg-white p-4">
-        <h2 className="text-lg font-semibold">Importer des prospects</h2>
+      <details className="panel p-4">
+        <summary className="cursor-pointer font-semibold">Importer des prospects (CSV)</summary>
         <div className="mt-4">
           <ProspectImport
             workspaceId={workspace.id}
@@ -229,7 +231,7 @@ export default async function CrmPage({
             existingNames={accounts.map((account) => account.name)}
           />
         </div>
-      </section>
+      </details>
 
       {contactsRes.data && contactsRes.data.length > 0 && (
         <p className="text-sm text-gray-600">

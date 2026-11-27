@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
-import { RULE_TONES, RULE_TYPES, WEEKDAYS, ruleTypeLabel } from "@/lib/availability";
+import { DEFAULT_TONE, RULE_TONES, RULE_TYPES, WEEKDAYS, ruleTypeLabel } from "@/lib/availability";
 import { DateField, TimeField } from "@/components/ui/WhenPicker";
 
 export type AvailabilityRule = {
@@ -31,7 +31,7 @@ function RuleCard({ rule }: { rule: AvailabilityRule }) {
   const [validUntil, setValidUntil] = useState(rule.valid_until ?? "");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const tone = RULE_TONES[rule.rule_type] ?? { bg: "#f4f7fb", edge: "#8aa0b8" };
+  const tone = RULE_TONES[rule.rule_type] ?? DEFAULT_TONE;
 
   async function save(event: React.FormEvent) {
     event.preventDefault();
@@ -98,7 +98,7 @@ function RuleCard({ rule }: { rule: AvailabilityRule }) {
   }
 
   return (
-    <form onSubmit={save} className="space-y-2 rounded-xl bg-white p-2 shadow-sm">
+    <form onSubmit={save} className="space-y-2 rounded border border-gray-200 bg-white p-2">
       <select value={ruleType} onChange={(event) => setRuleType(event.target.value)} className="w-full text-sm" aria-label="Type">
         {RULE_TYPES.map((type) => (
           <option key={type.value} value={type.value}>

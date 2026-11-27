@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
@@ -8,11 +8,11 @@ import { validateBlockEdit, type BlockRange } from "@/lib/planning/block-edit";
 import { DateField, TimeField } from "@/components/ui/WhenPicker";
 
 const tones = [
-  { bg: "#e7f7f6", edge: "#0f8f8a" },
-  { bg: "#fff1ea", edge: "#e24e34" },
-  { bg: "#eef2ff", edge: "#3b5bdb" },
-  { bg: "#fbf6e4", edge: "#d39212" },
-  { bg: "#fdeef3", edge: "#c2255c" },
+  { bg: "#0b1f17", edge: "#00d678" },
+  { bg: "#10142a", edge: "#6b8cff" },
+  { bg: "#1f1908", edge: "#ffb020" },
+  { bg: "#221019", edge: "#ff5c9a" },
+  { bg: "#0d1c22", edge: "#3fd0e0" },
 ];
 
 function toneOf(id: string) {
@@ -50,6 +50,8 @@ export default function BlockEditor({
   title,
   tz,
   editable,
+  executable = false,
+  taskStatus = "todo",
   allBlocks,
   protectedIntervals,
 }: {
@@ -58,6 +60,9 @@ export default function BlockEditor({
   title: string;
   tz: string;
   editable: boolean;
+  /** Planning validé : on coche ou reporte la tâche, sans toucher au bloc. */
+  executable?: boolean;
+  taskStatus?: string;
   allBlocks: BlockRange[];
   protectedIntervals: { start: number; end: number }[];
 }) {
@@ -125,7 +130,7 @@ export default function BlockEditor({
     router.refresh();
   }
 
-  async function mark(status: "done" | "postponed") {
+  async function mark(status: "done" | "postponed" | "todo") {
     setLoading(true);
     setApiError(null);
     const supabase = createClient();
@@ -135,16 +140,17 @@ export default function BlockEditor({
       setLoading(false);
       return;
     }
-    if (status === "postponed") {
+    // Un planning validé est figé : seuls les brouillons voient leurs blocs changer.
+    if (editable && status === "postponed") {
       const { error: removeError } = await supabase
         .from("plan_task_assignments")
         .delete()
         .eq("id", block.id);
       if (removeError) setApiError(removeError.message);
-    } else {
+    } else if (editable) {
       const { error: updateError } = await supabase
         .from("plan_task_assignments")
-        .update({ assignment_status: "done" })
+        .update({ assignment_status: status === "done" ? "done" : "planned" })
         .eq("id", block.id);
       if (updateError) setApiError(updateError.message);
     }
@@ -171,28 +177,50 @@ export default function BlockEditor({
   const tone = toneOf(taskId);
 
   if (!editing) {
+    const done = taskStatus === "done";
+    const postponed = taskStatus === "postponed";
+    const canAct = editable || executable;
     return (
-      <li className="mx-2 mb-2 rounded-xl px-3 py-2 text-sm" style={{ background: tone.bg, borderLeft: "4px solid " + tone.edge }}>
-        <div className="font-semibold">{title}</div>
-        <div className="mt-0.5 text-xs font-medium text-[#5c6b80]">
-          {timeKey(block.start, tz)} – {timeKey(block.end, tz)}
+      <li
+        className="mx-2 mb-2 rounded px-3 py-2 text-sm"
+        style={{ background: tone.bg, borderLeft: "3px solid " + tone.edge, opacity: done ? 0.55 : 1 }}
+      >
+        <div className="flex items-start gap-2">
+          {canAct && (
+            <input
+              type="checkbox"
+              aria-label={done ? "Marquer comme à faire" : "Marquer comme fait"}
+              checked={done}
+              disabled={loading}
+              onChange={() => mark(done ? "todo" : "done")}
+              className="mt-1 h-4 w-4 shrink-0"
+            />
+          )}
+          <div className="min-w-0 flex-1">
+            <div className={"font-semibold " + (done ? "line-through" : "")}>{title}</div>
+            <div className="mono mt-0.5 text-xs text-[#5c6b80]">
+              {timeKey(block.start, tz)} – {timeKey(block.end, tz)}
+              {postponed ? " · reportée" : ""}
+            </div>
+          </div>
         </div>
         {apiError && (
           <p role="alert" className="mt-1 text-red-600">
             {apiError}
           </p>
         )}
-        {editable && (
+        {canAct && !done && (
           <div className="mt-2 flex flex-wrap gap-1">
-            <button onClick={() => mark("done")} disabled={loading} className="rounded border border-gray-300 bg-white px-2 py-1 text-xs">
-              Fait
-            </button>
-            <button onClick={() => mark("postponed")} disabled={loading} className="rounded border border-gray-300 bg-white px-2 py-1 text-xs">
-              Reporter
-            </button>
-            <button onClick={() => setEditing(true)} className="rounded border border-gray-300 bg-white px-2 py-1 text-xs">
-              Déplacer
-            </button>
+            {!postponed && (
+              <button onClick={() => mark("postponed")} disabled={loading} className="rounded border border-gray-300 px-2 py-1 text-xs">
+                Reporter
+              </button>
+            )}
+            {editable && (
+              <button onClick={() => setEditing(true)} className="rounded border border-gray-300 px-2 py-1 text-xs">
+                Déplacer
+              </button>
+            )}
           </div>
         )}
       </li>

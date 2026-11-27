@@ -1,4 +1,4 @@
-﻿import Link from "next/link";
+import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { addDays, weekdayOf, type RuleInput } from "@/lib/planning/recurrence";
 import { buildFreeIntervals, weekWindow } from "@/lib/planning/free-time";
@@ -10,6 +10,13 @@ import {
 } from "@/lib/planning/engine";
 import SaveDraftButton from "@/components/planning/SaveDraftButton";
 import { currentTimeMs } from "@/lib/clock";
+
+const VERSION_LABELS: Record<string, string> = {
+  draft: "Brouillon",
+  proposed: "Proposition",
+  validated: "Validée",
+  archived: "Remplacée",
+};
 
 const dayKeyOf = (ms: number, tz: string) =>
   new Intl.DateTimeFormat("en-CA", {
@@ -183,19 +190,27 @@ export default async function PlanifierPage({
       <div>
         <p className="eyebrow">Génération</p>
         <h1 className="mt-1">Planifier ma semaine</h1>
-        <p className="mt-1 text-sm text-[#5c6b80]">Semaine du {weekLabel}</p>
+        <p className="mt-1 text-sm text-[#5c6b80]">
+          Semaine du {weekLabel}. Aperçu calculé à partir de tes créneaux et de tes tâches ouvertes : rien n&apos;est enregistré tant que tu ne valides pas.
+        </p>
         <div className="mt-3 flex gap-3 text-sm">
           <Link
             href={"/planifier?week=" + addDays(weekStart, -7)}
             className="rounded border border-gray-300 px-3 py-1"
           >
-            Semaine précédente
+            ← Précédente
           </Link>
           <Link
             href={"/planifier?week=" + addDays(weekStart, 7)}
             className="rounded border border-gray-300 px-3 py-1"
           >
-            Semaine suivante
+            Suivante →
+          </Link>
+          <Link
+            href={"/planning?week=" + weekStart}
+            className="rounded border border-gray-300 px-3 py-1"
+          >
+            Voir le planning
           </Link>
         </div>
       </div>
@@ -218,7 +233,11 @@ export default async function PlanifierPage({
 
       {engineTasks.length === 0 ? (
         <p className="text-gray-600">
-          Aucune tâche à planifier. Ajoute des tâches dans « Mes tâches ».
+          Aucune tâche à planifier.{" "}
+          <Link href="/taches" className="underline">
+            Ajoute des tâches
+          </Link>{" "}
+          puis reviens ici.
         </p>
       ) : (
         <>
@@ -243,6 +262,17 @@ export default async function PlanifierPage({
                 {w.message}
               </p>
             ))}
+          </section>
+
+          <section className="panel space-y-2 p-4">
+            <p className="label">Étape suivante</p>
+            <SaveDraftButton
+              workspaceId={workspace.id}
+              userId={user.id}
+              weekStart={weekStart}
+              plan={plan}
+              config={config}
+            />
           </section>
 
           <section className="space-y-4">
@@ -301,15 +331,6 @@ export default async function PlanifierPage({
             </section>
           )}
 
-          <section className="space-y-3">
-            <SaveDraftButton
-              workspaceId={workspace.id}
-              userId={user.id}
-              weekStart={weekStart}
-              plan={plan}
-              config={config}
-            />
-          </section>
         </>
       )}
 
@@ -327,7 +348,7 @@ export default async function PlanifierPage({
                   {"Version " +
                     v.version +
                     " · " +
-                    v.status +
+                    (VERSION_LABELS[v.status] ?? v.status) +
                     " · " +
                     new Date(v.generated_at).toLocaleString("fr-FR", {
                       timeZone: tz,

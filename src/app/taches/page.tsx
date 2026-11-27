@@ -1,136 +1,155 @@
-﻿import { createClient } from "@/lib/supabase/server";
-import TaskForm from "@/components/taches/TaskForm";
-import TaskStatusSelect from "@/components/taches/TaskStatusSelect";
-import { formatWhen } from "@/lib/format";
+﻿import Link from "next/link";
+import QuickTaskAdd from "@/components/taches/QuickTaskAdd";
+import TaskItem, { type TaskRowData } from "@/components/taches/TaskItem";
+import { currentTimeMs } from "@/lib/clock";
+import { formatHours, formatWhen } from "@/lib/format";
 import { isMissingRelation } from "@/lib/supabase/errors";
-import { priorityLabel } from "@/lib/tasks";
+import { statusLabel } from "@/lib/tasks";
+import { getAppContext } from "@/lib/workspace";
 
-export default async function TachesPage() {
-  const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-  const { data } = await supabase
-    .from("workspaces")
-    .select("id, timezone")
-    .limit(1)
-    .maybeSingle();
-  const workspace = data as { id: string; timezone: string } | null;
-  if (!user || !workspace) {
-    return <p>Aucun workspace trouvé.</p>;
-  }
+const VIEWS = [
+  { value: "ouvertes", label: "À faire" },
+  { value: "retard", label: "En retard" },
+  { value: "terminees", label: "Terminées" },
+  { value: "toutes", label: "Toutes" },
+];
 
-  const [{ data: tasks }, { data: projects }, { data: categories }, eventsRes] =
-    await Promise.all([
-      supabase
-        .from("tasks")
-        .select("id, title, priority, estimated_minutes, due_at, status, project_id")
-        .eq("owner_user_id", user.id)
-        .order("priority")
-        .order("due_at", { ascending: true, nullsFirst: false }),
-      supabase
-        .from("projects")
-        .select("id, name, product_id")
-        .neq("status", "archived")
-        .order("name"),
-      supabase.from("categories").select("id, name").order("name"),
-      supabase
-        .from("task_events")
-        .select("id, task_id, event_type, created_at, new_value")
-        .order("created_at", { ascending: false })
-        .limit(15),
-    ]);
+const EVENT_LABELS: Record<string, string> = {
+  created: "Créée",
+  status: "Statut",
+  updated: "Modifiée",
+};
 
-  const taskList = tasks ?? [];
+export default async function TachesPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ vue?: string; projet?: string }>;
+}) {
+  const params = await searchParams;
+  const ctx = await getAppContext();
+  if (!ctx) return <p>Aucun workspace trouvé.</p>;
+  const { supabase, user, workspace } = ctx;
+  const now = currentTimeMs();
+  const view = VIEWS.some((v) => v.value === params.vue) ? params.vue! : "ouvertes";
+
+  const [{ data: tasks }, { data: projects }, eventsRes] = await Promise.all([
+    supabase
+      .from("tasks")
+      .select("id, title, description, priority, estimated_minutes, due_at, status, project_id, recurrence_config, updated_at")
+      .eq("owner_user_id", user.id)
+      .order("priority")
+      .order("due_at", { ascending: true, nullsFirst: false }),
+    supabase.from("projects").select("id, name, product_id").neq("status", "archived").order("name"),
+    supabase
+      .from("task_events")
+      .select("id, event_type, created_at, new_value")
+      .order("created_at", { ascending: false })
+      .limit(10),
+  ]);
+
+  const all = (tasks ?? []) as (TaskRowData & { updated_at: string })[];
   const projectList = projects ?? [];
-  const categoryList = categories ?? [];
-  const closed = ["done", "cancelled"];
-  const openTasks = taskList.filter((t) => !closed.includes(t.status));
-  const closedTasks = taskList.filter((t) => closed.includes(t.status));
-  const projectName = (id: string | null) =>
-    projectList.find((p) => p.id === id)?.name;
+  const projectName = (id: string | null) => projectList.find((p) => p.id === id)?.name ?? null;
 
-  const renderTask = (t: (typeof taskList)[number]) => (
-    <li key={t.id} className="flex items-center justify-between gap-3 px-4 py-3">
-      <div>
-        <div className="font-medium">{t.title}</div>
-        <div className="text-sm text-gray-600">
-          {priorityLabel(t.priority)} · {t.estimated_minutes} min
-          {projectName(t.project_id) ? " · " + projectName(t.project_id) : ""}
-          {t.due_at
-            ? " · échéance " +
-              new Date(t.due_at).toLocaleString("fr-FR", {
-                timeZone: "Europe/Paris",
-                dateStyle: "short",
-                timeStyle: "short",
-              })
-            : ""}
-        </div>
-      </div>
-      <TaskStatusSelect id={t.id} status={t.status} />
-    </li>
-  );
+  const isClosed = (t: TaskRowData) => t.status === "done" || t.status === "cancelled";
+  const isOverdue = (t: TaskRowData) => !isClosed(t) && t.due_at !== null && new Date(t.due_at).getTime() < now;
+  const open = all.filter((t) => !isClosed(t));
+  const overdue = open.filter(isOverdue);
+  const openMinutes = open.reduce((sum, t) => sum + t.estimated_minutes, 0);
+
+  let list = all;
+  if (view === "ouvertes") list = [...overdue, ...open.filter((t) => !isOverdue(t))];
+  if (view === "retard") list = overdue;
+  if (view === "terminees")
+    list = all
+      .filter(isClosed)
+      .sort((a, b) => b.updated_at.localeCompare(a.updated_at))
+      .slice(0, 50);
+  if (params.projet) list = list.filter((t) => t.project_id === params.projet);
+
+  const href = (vue: string, projet?: string) =>
+    "/taches?vue=" + vue + (projet ? "&projet=" + projet : "");
 
   return (
-    <div className="space-y-10">
-      <div>
-        <h1 className="text-2xl font-semibold">Mes tâches</h1>
-        <p className="mt-1 text-gray-600">
-          Ces tâches alimenteront la génération de ton planning.
-        </p>
+    <div className="space-y-6">
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <p className="eyebrow">Exécuter</p>
+          <h1 className="mt-1">Mes tâches</h1>
+          <p className="mono mt-1 text-sm text-[#5c6b80]">
+            {open.length} ouverte{open.length > 1 ? "s" : ""} · {formatHours(openMinutes)} estimées
+            {overdue.length > 0 ? <span className="down"> · {overdue.length} en retard</span> : null}
+          </p>
+        </div>
+        <Link href="/planifier" className="rounded bg-gray-900 px-4 py-2 text-sm text-white">
+          Planifier la semaine
+        </Link>
       </div>
 
-      <section className="space-y-4">
-        <h2 className="text-lg font-semibold">À traiter ({openTasks.length})</h2>
-        {openTasks.length === 0 ? (
-          <p className="text-gray-600">
-            Aucune tâche en cours. Ajoute la première ci-dessous.
-          </p>
-        ) : (
-          <ul className="divide-y rounded border border-gray-200 bg-white">
-            {openTasks.map(renderTask)}
-          </ul>
-        )}
-      </section>
+      <QuickTaskAdd workspaceId={workspace.id} userId={user.id} projects={projectList} />
 
-      <section className="space-y-4">
-        <h2 className="text-lg font-semibold">Ajouter une tâche</h2>
-        <div className="rounded border border-gray-200 bg-white p-4">
-          <TaskForm
-            workspaceId={workspace.id}
-            userId={user.id}
-            projects={projectList}
-            categories={categoryList}
-          />
-        </div>
-      </section>
+      <nav className="flex flex-wrap gap-2 text-sm" aria-label="Filtres">
+        {VIEWS.map((v) => (
+          <Link
+            key={v.value}
+            href={href(v.value, params.projet)}
+            className="mono rounded border px-3 py-1.5 text-xs uppercase tracking-wider"
+            style={{
+              borderColor: view === v.value ? "var(--up)" : "var(--line-2)",
+              color: view === v.value ? "var(--up)" : "var(--muted)",
+            }}
+          >
+            {v.label}
+            {v.value === "retard" && overdue.length > 0 ? " " + overdue.length : ""}
+          </Link>
+        ))}
+        {projectList.map((p) => (
+          <Link
+            key={p.id}
+            href={params.projet === p.id ? href(view) : href(view, p.id)}
+            className="rounded border px-3 py-1.5 text-xs"
+            style={{
+              borderColor: params.projet === p.id ? "var(--up)" : "var(--line)",
+              color: params.projet === p.id ? "var(--up)" : "var(--muted)",
+            }}
+          >
+            {p.name}
+          </Link>
+        ))}
+      </nav>
 
-      {closedTasks.length > 0 && (
-        <section className="space-y-4">
-          <h2 className="text-lg font-semibold">
-            Terminées ou annulées ({closedTasks.length})
-          </h2>
-          <ul className="divide-y rounded border border-gray-200 bg-white opacity-70">
-            {closedTasks.map(renderTask)}
-          </ul>
-        </section>
+      {list.length === 0 ? (
+        <p className="panel p-4 text-sm text-[#5c6b80]">
+          {view === "retard" ? "Rien en retard. Bien joué." : "Aucune tâche ici. Tape un titre au-dessus puis Entrée."}
+        </p>
+      ) : (
+        <ul className="panel divide-y" style={{ borderColor: "var(--line)" }}>
+          {list.map((t) => (
+            <TaskItem key={t.id} task={t} projects={projectList} projectName={projectName(t.project_id)} now={now} />
+          ))}
+        </ul>
       )}
+      <p className="text-xs text-[#5c6b80]">
+        Coche pour terminer. Touche une tâche pour tout modifier : titre, priorité, durée, échéance, projet, statut ou suppression.
+      </p>
+
       {!isMissingRelation(eventsRes.error) && (eventsRes.data ?? []).length > 0 && (
-        <section className="space-y-3">
-          <h2 className="text-lg font-semibold">Historique récent</h2>
-          <ul className="divide-y rounded border border-gray-200 bg-white text-sm">
+        <details className="panel p-3 text-sm">
+          <summary className="label cursor-pointer">Historique récent</summary>
+          <ul className="mt-2 space-y-1">
             {(eventsRes.data ?? []).map((event) => {
               const value = event.new_value as { status?: string; title?: string } | null;
               return (
-                <li key={event.id} className="px-4 py-2">
-                  {formatWhen(event.created_at, workspace.timezone)} · {event.event_type}
+                <li key={event.id} className="text-[#5c6b80]">
+                  <span className="mono">{formatWhen(event.created_at, workspace.timezone)}</span> ·{" "}
+                  {EVENT_LABELS[event.event_type] ?? event.event_type}
                   {value?.title ? " · " + value.title : ""}
-                  {value?.status ? " · " + value.status : ""}
+                  {event.event_type === "status" && value?.status ? " → " + statusLabel(value.status) : ""}
                 </li>
               );
             })}
           </ul>
-        </section>
+        </details>
       )}
     </div>
   );

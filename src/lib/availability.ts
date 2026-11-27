@@ -1,4 +1,4 @@
-﻿export const WEEKDAYS = [
+export const WEEKDAYS = [
   { value: 1, label: "Lundi" },
   { value: 2, label: "Mardi" },
   { value: 3, label: "Mercredi" },
@@ -20,17 +20,22 @@ export const RULE_TYPES = [
   { value: "personal", label: "Personnel" },
 ];
 
+// Fonds sombres teintés (thème Salle des marchés) et liseré vif.
+// Le liseré sert aussi à l'affiche imprimée, sur fond blanc.
 export const RULE_TONES: Record<string, { bg: string; edge: string }> = {
-  work: { bg: "#fff1ea", edge: "#e24e34" },
-  school: { bg: "#eef2ff", edge: "#3b5bdb" },
-  sport: { bg: "#e7f7f6", edge: "#0f8f8a" },
-  available: { bg: "#fbf6e4", edge: "#d39212" },
-  sleep: { bg: "#eef2f6", edge: "#14233a" },
-  meal: { bg: "#fdeef3", edge: "#c2255c" },
-  transport: { bg: "#f4f7fb", edge: "#8aa0b8" },
-  rest: { bg: "#f4f7fb", edge: "#5c6b80" },
-  personal: { bg: "#f4f7fb", edge: "#5c6b80" },
+  work: { bg: "#22110e", edge: "#ff6a4d" },
+  school: { bg: "#10142a", edge: "#6b8cff" },
+  sport: { bg: "#0b1f17", edge: "#00d678" },
+  available: { bg: "#1f1908", edge: "#ffb020" },
+  sleep: { bg: "#15151a", edge: "#8f8f89" },
+  meal: { bg: "#221019", edge: "#ff5c9a" },
+  transport: { bg: "#141417", edge: "#6f6f6a" },
+  rest: { bg: "#141417", edge: "#8f8f89" },
+  personal: { bg: "#141417", edge: "#b5b5ae" },
 };
+
+export const EVENT_TONE = { bg: "#22110e", edge: "#ff6a4d" };
+export const DEFAULT_TONE = { bg: "#141417", edge: "#6f6f6a" };
 
 export function ruleTypeLabel(value: string) {
   return RULE_TYPES.find((t) => t.value === value)?.label ?? value;

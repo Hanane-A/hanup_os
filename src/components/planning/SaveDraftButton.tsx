@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
@@ -23,7 +23,7 @@ export default function SaveDraftButton({
   const [error, setError] = useState<string | null>(null);
   const [savedVersion, setSavedVersion] = useState<number | null>(null);
 
-  async function save() {
+  async function save(validate: boolean) {
     setLoading(true);
     setError(null);
     const supabase = createClient();
@@ -88,27 +88,54 @@ export default function SaveDraftButton({
       return;
     }
 
+    if (validate) {
+      const { error: e4 } = await supabase.rpc("validate_weekly_plan", {
+        p_plan_id: created.id,
+      });
+      if (e4) {
+        // Le brouillon reste enregistré : on l'ouvre pour le valider à la main.
+        setError("Brouillon enregistré, mais la validation a échoué : " + e4.message);
+        setLoading(false);
+        router.push("/planning?week=" + weekStart);
+        return;
+      }
+    }
+
     setSavedVersion(version);
     setLoading(false);
+    router.push("/planning?week=" + weekStart);
     router.refresh();
   }
 
+  const disabled = loading || savedVersion !== null || plan.blocks.length === 0;
   return (
-    <div>
-      <button
-        onClick={save}
-        disabled={loading || savedVersion !== null || plan.blocks.length === 0}
-        className="rounded bg-gray-900 px-4 py-2 text-white disabled:opacity-50"
-      >
-        {loading ? "Enregistrement..." : "Enregistrer ce brouillon"}
-      </button>
+    <div className="space-y-2">
+      <div className="flex flex-wrap gap-2">
+        <button
+          onClick={() => save(true)}
+          disabled={disabled}
+          className="rounded bg-gray-900 px-4 py-2 text-white disabled:opacity-50"
+        >
+          {loading ? "Enregistrement..." : "Valider ce planning"}
+        </button>
+        <button
+          onClick={() => save(false)}
+          disabled={disabled}
+          className="rounded border border-gray-300 px-4 py-2 disabled:opacity-50"
+        >
+          Garder en brouillon pour ajuster
+        </button>
+      </div>
+      <p className="text-xs text-[#5c6b80]">
+        Valider fige les horaires : tu pourras toujours cocher ou reporter chaque tâche. Le brouillon te laisse déplacer les blocs avant de valider.
+      </p>
       {savedVersion !== null && (
-        <p role="status" className="mt-2 text-sm text-green-700">
-          Brouillon enregistré (version {savedVersion}).
+        <p role="status" className="text-sm text-green-700">
+          Version {savedVersion} enregistrée. Ouverture du planning...
         </p>
       )}
       {error && (
-        <p role="alert" className="mt-2 text-sm text-red-600">
+        <p role="alert" className="text-sm text-red-600">
           {error}
         </p>
       )}
