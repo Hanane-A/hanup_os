@@ -24,6 +24,7 @@ import { getAppContext } from "@/lib/workspace";
 import { loadFinance } from "@/lib/finance/load";
 import { cashPosition, monthTotals } from "@/lib/finance/money";
 import { incomeBySource, runwayMonths } from "@/lib/finance/revenue";
+import { forecast } from "@/lib/finance/forecast";
 
 const HISTORY_DAYS = 90;
 const STRIP_DAYS = 14;
@@ -113,6 +114,30 @@ export default async function Cockpit() {
   const monthNet = finance.ready ? monthTotals(finance.transactions, today.slice(0, 7)).net : 0;
   const hasMoney = finance.ready && finance.accounts.some((a) => a.status === "active");
   const runway = cash ? runwayMonths(cash.total, finance.transactions, today.slice(0, 7)) : null;
+  let cashLow: { day: string; balance: number } | null = null;
+  if (cash && hasMoney) {
+    const { data: recurringRows } = await supabase
+      .from("recurring_items")
+      .select("id, label, amount_cents, frequency, next_date, active")
+      .eq("user_id", user.id)
+      .eq("active", true);
+    if (recurringRows && recurringRows.length > 0) {
+      const f = forecast(
+        cash.total,
+        recurringRows.map((r) => ({
+          id: r.id,
+          label: r.label,
+          amountCents: Number(r.amount_cents),
+          frequency: r.frequency,
+          nextDate: r.next_date,
+          active: r.active,
+        })),
+        today,
+        30
+      );
+      if (f.low.balance < 0) cashLow = f.low;
+    }
+  }
   const activitySourceIds = new Set(finance.sources.filter((s) => s.countsAsActivity).map((s) => s.id));
   const activityIncome = [...incomeBySource(finance.transactions, today.slice(0, 7)).entries()]
     .filter(([id]) => id !== null && activitySourceIds.has(id))
@@ -281,6 +306,16 @@ export default async function Cockpit() {
           </Link>
         </div>
       </header>
+
+      {cashLow && (
+        <Link
+          href="/budget"
+          role="alert"
+          className="mono block rounded border border-[#4a1c1e] bg-[#1a0d0e] px-4 py-3 text-[12px] text-[#ff5a5f]"
+        >
+          ! Solde prévu sous zéro le {cashLow.day.slice(8)}/{cashLow.day.slice(5, 7)} ({formatEuros(cashLow.balance)}). Voir la prévision →
+        </Link>
+      )}
 
       {/* Mode boost */}
       <section aria-label="Score du jour" className="panel grid gap-5 p-5 lg:grid-cols-[1.3fr_1fr]">
