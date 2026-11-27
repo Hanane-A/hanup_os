@@ -1,59 +1,161 @@
 @import "tailwindcss";
 
+/* ============================================================
+   HANUP OS — Design system « Salle des marchés »
+   Référence : Drive HANUP / 04 OUTILS INTERNES / HANUP OS / 02 Design
+   ============================================================ */
+
 :root {
-  --ink: #14233a;
-  --muted: #5c6b80;
-  --coral: #e24e34;
-  --teal: #0f8f8a;
-  --gold: #d39212;
-  --blue: #3b5bdb;
-  --paper: #f3f6fb;
-  --card: #ffffff;
+  color-scheme: dark;
+  --bg: #09090a;
+  --panel: #111113;
+  --panel-2: #17171a;
+  --line: #232326;
+  --line-2: #2c2c30;
+  --ink: #e8e8e3;
+  --muted: #8f8f89;
+  --soft: #b5b5ae;
+  --up: #00d678;
+  --up-ink: #04140b;
+  --down: #ff5a5f;
+  --warn: #ffb020;
+  /* anciens noms, gardés pour les composants existants */
+  --coral: var(--down);
+  --teal: var(--up);
+  --gold: var(--warn);
+  --blue: var(--soft);
+  --paper: var(--bg);
+  --card: var(--panel);
+}
+
+html,
+body {
+  background: var(--bg);
 }
 
 body {
-  background:
-    radial-gradient(920px 440px at -10% -20%, #d7f4f1 0%, transparent 58%),
-    radial-gradient(820px 420px at 110% -10%, #ffe3d6 0%, transparent 52%),
-    var(--paper);
   color: var(--ink);
-  font-family: var(--font-dm), "Segoe UI", sans-serif;
+  font-family: var(--font-sans), "Segoe UI", sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Chiffres et libellés : police mono, chiffres alignés */
+.mono,
+.num {
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+.label {
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.up { color: var(--up); }
+.down { color: var(--down); }
+.warn { color: var(--warn); }
+
+.panel {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 6px;
 }
 
 main h1 {
-  font-size: 1.85rem;
+  font-size: 1.65rem;
   line-height: 1.15;
-  font-weight: 700;
-  letter-spacing: -0.035em;
+  font-weight: 600;
+  letter-spacing: -0.01em;
 }
 
 main h2 {
-  letter-spacing: -0.02em;
+  letter-spacing: -0.005em;
 }
 
-[class*="border-gray-200"][class*="bg-white"] {
-  border-color: transparent;
-  border-radius: 1.15rem;
-  background: var(--card);
-  box-shadow:
-    0 0 0 1px rgba(20, 35, 58, 0.06),
-    0 18px 40px -28px rgba(20, 35, 58, 0.65);
+/* ---------- Correspondance des anciennes classes vers le thème sombre ---------- */
+
+[class~="bg-white"] {
+  background: var(--panel);
+}
+[class~="bg-gray-50"],
+[class~="bg-[#f7f4ef]"],
+[class~="bg-[#f4f7fb]"] {
+  background: var(--panel-2);
+}
+[class~="bg-[#14233a]"] {
+  background: var(--panel-2);
+}
+[class~="border-gray-200"] {
+  border-color: var(--line);
+}
+[class~="border-gray-300"] {
+  border-color: var(--line-2);
+}
+[class~="border-gray-200"][class~="bg-white"] {
+  border-radius: 6px;
+}
+[class~="text-gray-500"],
+[class~="text-gray-600"],
+[class~="text-[#5c6b80]"],
+[class~="text-[#8aa0b8]"] {
+  color: var(--muted);
+}
+[class~="text-gray-700"] {
+  color: var(--soft);
+}
+[class~="text-[#14233a]"] {
+  color: var(--ink);
+}
+[class~="text-red-600"],
+[class~="text-red-700"],
+[class~="text-[#e24e34]"] {
+  color: var(--down);
+}
+[class~="text-green-700"],
+[class~="text-[#0f8f8a]"] {
+  color: var(--up);
+}
+[class~="text-amber-700"],
+[class~="text-amber-800"] {
+  color: var(--warn);
+}
+[class~="border-red-200"],
+[class~="border-red-300"] {
+  border-color: #4a1c1e;
+}
+[class~="bg-amber-50"] {
+  border-radius: 6px;
+  background: #1a1408;
+  border-color: #4a3608;
+  color: var(--ink);
+}
+[class~="border-amber-300"] {
+  border-color: #4a3608;
 }
 
-[class*="bg-amber-50"] {
-  border-radius: 1rem;
-  background: #fff6e8;
-  border-color: #f0d7a2;
-}
-
+/* Champs de saisie */
 input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="range"]),
 select,
 textarea {
-  border: 1px solid #d5deea;
-  border-radius: 0.85rem;
-  background: #fff;
+  border: 1px solid var(--line-2);
+  border-radius: 4px;
+  background: #0d0d0f;
   color: var(--ink);
   padding: 0.55rem 0.75rem;
+}
+
+input::placeholder,
+textarea::placeholder {
+  color: #5f5f5a;
+}
+
+input[type="checkbox"],
+input[type="radio"],
+input[type="range"] {
+  accent-color: var(--up);
 }
 
 input:focus,
@@ -61,32 +163,45 @@ select:focus,
 textarea:focus,
 button:focus-visible,
 a:focus-visible {
-  outline: 2px solid #9ad8d4;
+  outline: 2px solid var(--up);
   outline-offset: 2px;
 }
 
-button[class*="bg-gray-900"],
-a[class*="bg-gray-900"] {
+/* Bouton principal : vert, texte sombre */
+button[class~="bg-gray-900"],
+a[class~="bg-gray-900"] {
   border: 0;
-  border-radius: 999px;
-  background: linear-gradient(180deg, #f07a5a, var(--coral));
-  color: white;
-  box-shadow: 0 12px 18px -14px var(--coral);
+  border-radius: 4px;
+  background: var(--up);
+  color: var(--up-ink);
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-weight: 700;
+}
+button[class~="bg-gray-900"]:hover,
+a[class~="bg-gray-900"]:hover {
+  filter: brightness(1.08);
 }
 
-a[class*="border-gray-300"],
-button[class*="border-gray-300"] {
-  border-radius: 999px;
-  border-color: #d5deea;
-  background: #fff;
+/* Bouton secondaire */
+a[class~="border-gray-300"],
+button[class~="border-gray-300"] {
+  border-radius: 4px;
+  border-color: var(--line-2);
+  background: var(--panel);
+  color: var(--ink);
+}
+a[class~="border-gray-300"]:hover,
+button[class~="border-gray-300"]:hover {
+  border-color: var(--muted);
 }
 
 .eyebrow {
-  font-size: 0.75rem;
-  font-weight: 700;
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: 11px;
+  font-weight: 500;
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: var(--teal);
+  color: var(--up);
 }
 
 .gauge {
@@ -94,46 +209,45 @@ button[class*="border-gray-300"] {
   width: 4.6rem;
   height: 4.6rem;
   border-radius: 999px;
-  background: conic-gradient(var(--teal) calc(var(--p) * 1%), #e6edf5 0);
+  background: conic-gradient(var(--up) calc(var(--p) * 1%), var(--line) 0);
   display: grid;
   place-items: center;
 }
 
 .gauge span {
-  width: 3.35rem;
-  height: 3.35rem;
+  width: 3.6rem;
+  height: 3.6rem;
   border-radius: 999px;
-  background: white;
+  background: var(--panel);
   display: grid;
   place-items: center;
+  font-family: var(--font-mono), ui-monospace, monospace;
   font-size: 0.8rem;
   font-weight: 700;
 }
 
 .bar {
-  height: 0.55rem;
+  height: 0.4rem;
   overflow: hidden;
-  border-radius: 999px;
-  background: #e7eef6;
-}
-
-.kpi-grid > [class*="bg-white"] {
-  border-top: 4px solid var(--teal);
-}
-
-.kpi-grid > [class*="bg-white"]:nth-child(3n + 2) {
-  border-top-color: var(--coral);
-}
-
-.kpi-grid > [class*="bg-white"]:nth-child(3n) {
-  border-top-color: var(--blue);
+  border-radius: 2px;
+  background: var(--line);
 }
 
 .bar i {
   display: block;
   height: 100%;
   border-radius: inherit;
-  background: linear-gradient(90deg, var(--teal), #3b5bdb);
+  background: var(--up);
+}
+
+.kpi-grid > [class~="bg-white"] {
+  border-top: 2px solid var(--up);
+}
+.kpi-grid > [class~="bg-white"]:nth-child(3n + 2) {
+  border-top-color: var(--soft);
+}
+.kpi-grid > [class~="bg-white"]:nth-child(3n) {
+  border-top-color: var(--muted);
 }
 
 @media print {
@@ -141,14 +255,26 @@ button[class*="border-gray-300"] {
   .no-print {
     display: none !important;
   }
+  html,
   body {
     background: #fff !important;
     color: #111 !important;
   }
+  [class~="bg-white"],
+  [class~="bg-gray-50"],
+  [class~="bg-[#f7f4ef]"],
+  [class~="bg-[#f4f7fb]"] {
+    background: #fff !important;
+  }
+  [class~="text-gray-500"],
+  [class~="text-gray-600"],
+  [class~="text-[#5c6b80]"] {
+    color: #555 !important;
+  }
   main {
     padding: 0 !important;
   }
-  [class*="border-gray-200"][class*="bg-white"] {
+  [class~="border-gray-200"][class~="bg-white"] {
     box-shadow: none;
     border: 1px solid #ddd;
     border-radius: 0;
@@ -402,6 +528,7 @@ button[class*="border-gray-300"] {
   margin-top: 1.2mm;
 }
 
+
 .when {
   position: relative;
 }
@@ -412,18 +539,19 @@ button[class*="border-gray-300"] {
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  border: 1px solid #d5deea;
-  border-radius: 0.85rem;
-  background: #fff;
-  color: #14233a;
+  border: 1px solid var(--line-2);
+  border-radius: 4px;
+  background: #0d0d0f;
+  color: var(--ink);
   padding: 0.6rem 0.8rem;
   text-align: left;
-  font-weight: 600;
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-weight: 500;
 }
 
 .when-field.is-empty {
-  color: #8aa0b8;
-  font-weight: 500;
+  color: var(--muted);
+  font-weight: 400;
 }
 
 .when-pop {
@@ -432,12 +560,11 @@ button[class*="border-gray-300"] {
   top: calc(100% + 6px);
   left: 0;
   width: min(18.5rem, calc(100vw - 2rem));
-  border-radius: 1.1rem;
-  background: #fff;
+  border: 1px solid var(--line-2);
+  border-radius: 6px;
+  background: var(--panel);
   padding: 0.7rem;
-  box-shadow:
-    0 0 0 1px rgba(20, 35, 58, 0.08),
-    0 22px 40px -24px rgba(20, 35, 58, 0.7);
+  box-shadow: 0 22px 40px -24px #000;
 }
 
 .when-grid {
@@ -449,27 +576,28 @@ button[class*="border-gray-300"] {
 .when-day,
 .when-chip {
   border: 0;
-  border-radius: 0.65rem;
+  border-radius: 4px;
   background: transparent;
-  color: #14233a;
-  font-size: 0.82rem;
-  font-weight: 600;
+  color: var(--ink);
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: 0.8rem;
+  font-weight: 500;
   padding: 0.4rem 0;
 }
 
 .when-day:hover,
 .when-chip:hover {
-  background: #f3f6fb;
+  background: var(--panel-2);
 }
 
 .when-day.is-on,
 .when-chip.is-on {
-  background: #14233a;
-  color: #fff;
+  background: var(--up);
+  color: var(--up-ink);
 }
 
 .when-day.is-today:not(.is-on) {
-  box-shadow: inset 0 0 0 1.5px #0f8f8a;
+  box-shadow: inset 0 0 0 1.5px var(--up);
 }
 
 .when-hours {
@@ -483,13 +611,14 @@ button[class*="border-gray-300"] {
   align-items: center;
   justify-content: space-between;
   margin-bottom: 0.4rem;
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .when-nav button {
   border: 0;
-  border-radius: 999px;
-  background: #f3f6fb;
+  border-radius: 4px;
+  background: var(--panel-2);
+  color: var(--ink);
   width: 2rem;
   height: 2rem;
   font-weight: 700;

@@ -1,14 +1,25 @@
-import type { Metadata } from "next";
-import { DM_Sans } from "next/font/google";
+import type { Metadata, Viewport } from "next";
+import { JetBrains_Mono, Space_Grotesk } from "next/font/google";
 import "./globals.css";
 import Nav from "@/components/Nav";
 import { createClient } from "@/lib/supabase/server";
 
-const sans = DM_Sans({
+const sans = Space_Grotesk({
   subsets: ["latin"],
-  variable: "--font-dm",
+  variable: "--font-sans",
   weight: ["400", "500", "600", "700"],
 });
+
+const mono = JetBrains_Mono({
+  subsets: ["latin"],
+  variable: "--font-mono",
+  weight: ["400", "500", "700"],
+});
+
+export const viewport: Viewport = {
+  themeColor: "#09090a",
+  colorScheme: "dark",
+};
 
 export const metadata: Metadata = {
   title: "HANUP OS",
@@ -43,11 +54,11 @@ export default async function RootLayout({
   }
 
   return (
-    <html lang="fr" className={sans.variable}>
+    <html lang="fr" className={sans.variable + " " + mono.variable}>
       <body className={sans.className + " min-h-screen antialiased"}>
         <div className="md:flex md:min-h-screen">
           <Nav workspaceName={workspaceName} />
-          <main className="min-w-0 flex-1 px-4 py-6 pb-28 md:px-8 md:py-8">{children}</main>
+          <main className="min-w-0 flex-1 px-4 py-6 pb-32 md:px-8 md:py-8">{children}</main>
         </div>
       </body>
     </html>
