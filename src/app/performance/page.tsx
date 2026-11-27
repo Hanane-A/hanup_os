@@ -1,4 +1,6 @@
-﻿import Link from "next/link";
+import Link from "next/link";
+import AutoSubmitForm from "@/components/ui/AutoSubmitForm";
+import { addDays } from "@/lib/planning/recurrence";
 import MigrationNotice from "@/components/MigrationNotice";
 import { CostForm, RecordEventForm } from "@/components/performance/MetricForms";
 import { KPI_WARNINGS, commercialKpis, engagementRate, focusMinutes, productivityKpis, realizationKpis, revenueKpis, sumProductEvents, timeComparison } from "@/lib/kpi/formulas";
@@ -7,6 +9,11 @@ import { currentTimeMs } from "@/lib/clock";
 import { dayKey, formatEuros, formatHours, formatPercent } from "@/lib/format";
 import { isMissingColumn, isMissingRelation } from "@/lib/supabase/errors";
 import { getAppContext } from "@/lib/workspace";
+
+const fmtDate = (day: string) =>
+  new Intl.DateTimeFormat("fr-FR", { timeZone: "UTC", day: "numeric", month: "long" }).format(
+    new Date(day + "T00:00:00Z")
+  );
 
 export default async function PerformancePage({
   searchParams,
@@ -255,10 +262,10 @@ export default async function PerformancePage({
         <p className="eyebrow">Mesure</p>
         <h1 className="mt-1">Performance</h1>
         <p className="mt-1 text-sm text-[#5c6b80]">
-          Du {period.startDate} au {period.endDate} (fin exclue).
+          Du {fmtDate(period.startDate)} au {fmtDate(addDays(period.endDate, -1))} inclus. Les filtres s&apos;appliquent dès que tu les changes.
         </p>
       </div>
-      <form method="get" className="flex flex-wrap gap-2">
+      <AutoSubmitForm className="flex flex-wrap gap-2">
         <select name="period" defaultValue={kind} className="rounded border border-gray-300 px-3 py-2">
           <option value="day">Jour</option>
           <option value="week">Semaine</option>
@@ -299,8 +306,7 @@ export default async function PerformancePage({
             ))}
           </select>
         )}
-        <button className="rounded border border-gray-300 px-3 py-2">Filtrer</button>
-      </form>
+      </AutoSubmitForm>
 
       {hasData && (
         <section className="grid gap-3 md:grid-cols-3">

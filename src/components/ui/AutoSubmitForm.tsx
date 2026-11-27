@@ -17,7 +17,8 @@ export default function AutoSubmitForm({
       className={className}
       onChange={(event) => {
         const target = event.target as HTMLElement;
-        if (target.tagName === "SELECT") event.currentTarget.requestSubmit();
+        const isDate = target.tagName === "INPUT" && (target as HTMLInputElement).type === "date";
+        if (target.tagName === "SELECT" || isDate) event.currentTarget.requestSubmit();
       }}
     >
       {children}

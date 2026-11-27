@@ -1,4 +1,4 @@
-﻿import Link from "next/link";
+import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import AvailabilityForm from "@/components/disponibilites/AvailabilityForm";
 import AvailabilityBoard from "@/components/disponibilites/AvailabilityBoard";
@@ -27,21 +27,21 @@ export default async function DisponibilitesPage() {
           Retour au planning
         </Link>
         <p className="eyebrow mt-3">Semaine type</p>
-        <h1 className="mt-1">Mes créneaux</h1>
+        <h1 className="mt-1">Ma semaine type</h1>
         <p className="mt-2 max-w-2xl text-sm text-[#5c6b80]">
           Pose ici ce qui revient : shifts resto fixes, cours, sport, sommeil, et les heures où tu veux prospérer.
           Les shifts et les cours qui changent chaque semaine se saisissent dans l&apos;import, puis tu peux les corriger.
         </p>
       </div>
 
-      <AvailabilityBoard rules={rules ?? []} />
-
-      <section className="rounded border border-gray-200 bg-white p-4">
-        <h2 className="text-lg font-semibold">Ajouter un créneau</h2>
+      <details className="panel p-4" open={(rules ?? []).length === 0}>
+        <summary className="cursor-pointer font-semibold">+ Ajouter un créneau</summary>
         <div className="mt-4">
           <AvailabilityForm workspaceId={workspace.id} userId={user.id} />
         </div>
-      </section>
+      </details>
+
+      <AvailabilityBoard rules={rules ?? []} />
     </div>
   );
 }

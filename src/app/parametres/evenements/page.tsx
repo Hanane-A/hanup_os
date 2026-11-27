@@ -1,4 +1,4 @@
-﻿import Link from "next/link";
+import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import EventForm from "@/components/evenements/EventForm";
 import EventActions from "@/components/evenements/EventActions";
@@ -37,17 +37,28 @@ export default async function EvenementsPage() {
     });
 
   return (
-    <div className="space-y-10">
+    <div className="space-y-6">
       <div>
         <Link href="/parametres" className="text-sm text-gray-600 underline">
           Retour aux paramètres
         </Link>
-        <h1 className="mt-2 text-2xl font-semibold">Événements ponctuels</h1>
-        <p className="mt-1 text-gray-600">
-          Rendez-vous et indisponibilités datés. Le planning ne place rien
-          pendant ces créneaux.
+        <p className="eyebrow mt-3">Mon temps</p>
+        <h1 className="mt-1">Rendez-vous ponctuels</h1>
+        <p className="mt-1 text-sm text-gray-600">
+          Rendez-vous et absences datés. Le planning ne place rien pendant ces créneaux. Pour les shifts et cours de la semaine, passe plutôt par{" "}
+          <Link href="/parametres/import" className="underline">
+            Shifts et cours
+          </Link>
+          .
         </p>
       </div>
+
+      <details className="panel p-4">
+        <summary className="cursor-pointer font-semibold">+ Ajouter un rendez-vous</summary>
+        <div className="mt-4">
+          <EventForm workspaceId={workspace.id} userId={user.id} tz={tz} />
+        </div>
+      </details>
 
       <section className="space-y-4">
         <h2 className="text-lg font-semibold">À venir</h2>
@@ -64,7 +75,7 @@ export default async function EvenementsPage() {
                   <div className="font-medium">
                     {ev.title}
                     {ev.status === "cancelled" && (
-                      <span className="ml-2 rounded bg-gray-200 px-2 py-0.5 text-xs">
+                      <span className="mono ml-2 rounded border border-gray-300 px-2 py-0.5 text-xs text-gray-600">
                         Annulé
                       </span>
                     )}
@@ -82,12 +93,6 @@ export default async function EvenementsPage() {
         )}
       </section>
 
-      <section className="space-y-4">
-        <h2 className="text-lg font-semibold">Ajouter un événement</h2>
-        <div className="rounded border border-gray-200 bg-white p-4">
-          <EventForm workspaceId={workspace.id} userId={user.id} tz={tz} />
-        </div>
-      </section>
     </div>
   );
 }

@@ -37,7 +37,7 @@ export default async function ImportPage({
       </Link>
       <div>
         <p className="eyebrow">Cette semaine</p>
-        <h1 className="mt-1">Importer resto et cours</h1>
+        <h1 className="mt-1">Shifts et cours de la semaine</h1>
         <p className="mt-1 max-w-2xl text-sm text-[#5c6b80]">
           Ajoute les shifts et les cours qui changent, corrige les dates, puis confirme. Rien n&apos;est enregistré avant. Un CSV est lu ici. Un PDF ou une image ne part pas vers un service d&apos;OCR : tu recopies les créneaux.
         </p>

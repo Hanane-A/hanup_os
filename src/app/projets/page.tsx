@@ -1,4 +1,4 @@
-﻿import { createClient } from "@/lib/supabase/server";
+import { createClient } from "@/lib/supabase/server";
 import EditableRow from "@/components/projets/EditableRow";
 import {
   NewCategoryForm,
@@ -47,7 +47,11 @@ export default async function ProjetsPage() {
 
   return (
     <div className="space-y-10">
-      <h1 className="text-2xl font-semibold">Projets et produits</h1>
+      <div>
+        <p className="eyebrow">Business</p>
+        <h1 className="mt-1">Projets et produits</h1>
+        <p className="mt-1 text-sm text-gray-600">Les produits servent à filtrer le CRM et la performance. Les projets regroupent tes tâches.</p>
+      </div>
 
       <section className="space-y-4">
         <h2 className="text-lg font-semibold">Produits</h2>

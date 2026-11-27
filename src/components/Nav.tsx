@@ -41,11 +41,10 @@ const groups: Group[] = [
     label: "Exécuter",
     items: [
       { href: "/planning", label: "Planning" },
-      { href: "/planifier", label: "Planifier" },
       { href: "/taches", label: "Tâches" },
-      { href: "/bilan", label: "Bilan" },
-      { href: "/parametres/disponibilites", label: "Créneaux" },
-      { href: "/parametres/import", label: "Importer" },
+      { href: "/bilan", label: "Bilan du jour" },
+      { href: "/parametres/disponibilites", label: "Semaine type" },
+      { href: "/parametres/import", label: "Shifts & cours" },
     ],
   },
   {
