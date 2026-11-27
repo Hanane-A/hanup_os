@@ -77,7 +77,12 @@ export default async function TresorPage({
   return (
     <div className="mx-auto max-w-[1400px] space-y-4">
       <header className="flex flex-wrap items-center justify-between gap-3">
-        <h1>Trésor</h1>
+        <div className="flex flex-wrap items-center gap-3">
+          <h1>Trésor</h1>
+          <Link href="/tresor/import" className="mono inline-flex min-h-[40px] items-center rounded border border-gray-300 px-3 text-[12px]">
+            Importer un relevé
+          </Link>
+        </div>
         <nav aria-label="Mois" className="mono flex items-center gap-1 text-[13px]">
           <Link href={link({ mois: shiftMonth(month, -1) })} className="grid min-h-[44px] min-w-[44px] place-items-center rounded border border-[#232326]">
             ←
