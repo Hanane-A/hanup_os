@@ -21,6 +21,8 @@ import {
 import { periodFrom } from "@/lib/kpi/periods";
 import { addDays, weekdayOf } from "@/lib/planning/recurrence";
 import { getAppContext } from "@/lib/workspace";
+import { loadFinance } from "@/lib/finance/load";
+import { cashPosition, monthTotals } from "@/lib/finance/money";
 
 const HISTORY_DAYS = 90;
 const STRIP_DAYS = 14;
@@ -104,6 +106,11 @@ export default async function Cockpit() {
     supabase.from("opportunities").select("product_id, stage"),
     supabase.from("products").select("id, name").eq("status", "active").order("name"),
   ]);
+
+  const finance = await loadFinance(ctx);
+  const cash = finance.ready ? cashPosition(finance.accounts, finance.transactions) : null;
+  const monthNet = finance.ready ? monthTotals(finance.transactions, today.slice(0, 7)).net : 0;
+  const hasMoney = finance.ready && finance.accounts.some((a) => a.status === "active");
 
   const tasks = tasksRes.data ?? [];
   const reviews = reviewsRes.data ?? [];
@@ -360,11 +367,23 @@ export default async function Cockpit() {
         <Tile label="Actions commerciales" value={String(commercialOn(daysSoFar))} delta={commercialOn(daysSoFar) - commercialOn(lastWeekDays)} />
         <Tile label="En retard" value={String(late)} tone={late > 0 ? "down" : undefined} note="tâches" />
         <Tile label="MRR HANUP" value={formatEuros(mrr)} note="abonnements saisis" />
-        <div className="bg-[#111113] p-4">
-          <div className="label">Trésor</div>
-          <div className="mono mt-2 text-xl text-[#55554f]">—</div>
-          <div className="mono mt-1 text-[11px] text-[#55554f]">arrive en phase 2</div>
-        </div>
+        <Link href="/tresor" className="block bg-[#111113] p-4 hover:bg-[#141416]">
+          <div className="label">Cash total</div>
+          {cash && hasMoney ? (
+            <>
+              <div className={"mono mt-2 text-xl " + (cash.total < 0 ? "text-[#ff5a5f]" : "")}>{formatEuros(cash.total)}</div>
+              <div className={"mono mt-1 text-[11px] " + (monthNet >= 0 ? "text-[#00d678]" : "text-[#ff5a5f]")}>
+                net du mois {monthNet >= 0 ? "+" : "−"}
+                {formatEuros(Math.abs(monthNet))}
+              </div>
+            </>
+          ) : (
+            <>
+              <div className="mono mt-2 text-xl text-[#55554f]">—</div>
+              <div className="mono mt-1 text-[11px] text-[#8f8f89]">ouvrir le Trésor →</div>
+            </>
+          )}
+        </Link>
       </section>
 
       <div className="grid gap-4 lg:grid-cols-12">

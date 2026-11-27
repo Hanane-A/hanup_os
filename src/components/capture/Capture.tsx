@@ -9,8 +9,9 @@ import { createClient } from "@/lib/supabase/client";
 import { ACTIVITY_TYPES } from "@/lib/crm";
 import { BOOST_RULES, COMMERCIAL_ACTION_TYPES } from "@/lib/boost/score";
 import { isMissingColumn, isMissingRelation } from "@/lib/supabase/errors";
+import TransactionForm from "@/components/tresor/TransactionForm";
 
-type Mode = "menu" | "done" | "task" | "commercial" | "focus" | "idea";
+type Mode = "menu" | "done" | "task" | "commercial" | "focus" | "idea" | "expense" | "income";
 
 type OpenTask = { id: string; title: string; priority: number };
 type Prospect = { opportunityId: string; accountId: string; productId: string | null; label: string };
@@ -21,6 +22,8 @@ const ACTIONS: { mode: Exclude<Mode, "menu">; title: string; hint: string }[] = 
   { mode: "done", title: "J'ai terminé", hint: "Cocher une tâche · +10 / +15" },
   { mode: "commercial", title: "Action commerciale", hint: "Appel, message, visite · +5" },
   { mode: "focus", title: "Focus", hint: "Chrono ou temps fait · +1 / 5 min" },
+  { mode: "expense", title: "Dépense", hint: "Carte, espèces, abonnement" },
+  { mode: "income", title: "Revenu", hint: "Salaire, pourboire, vente" },
   { mode: "task", title: "Nouvelle tâche", hint: "À faire plus tard" },
   { mode: "idea", title: "Idée de contenu", hint: "Pour les réseaux" },
 ];
@@ -52,6 +55,9 @@ export default function Capture({
   const [prospects, setProspects] = useState<Prospect[]>([]);
   const [products, setProducts] = useState<Product[]>([]);
   const [session, setSession] = useState<OpenSession | null>(null);
+  const [moneyAccounts, setMoneyAccounts] = useState<{ id: string; name: string; scope: string }[]>([]);
+  const [moneyCategories, setMoneyCategories] = useState<{ id: string; name: string }[]>([]);
+  const [moneySources, setMoneySources] = useState<{ id: string; name: string }[]>([]);
 
   // Champs des formulaires
   const [title, setTitle] = useState("");
@@ -68,7 +74,7 @@ export default function Capture({
 
   async function loadData() {
     const supabase = createClient();
-    const [tasksRes, oppRes, accountsRes, productsRes, sessionRes] = await Promise.all([
+    const [tasksRes, oppRes, accountsRes, productsRes, sessionRes, moneyAccRes, moneyCatRes, moneySrcRes] = await Promise.all([
       supabase
         .from("tasks")
         .select("id, title, priority")
@@ -85,7 +91,28 @@ export default function Capture({
         .eq("user_id", userId)
         .is("ended_at", null)
         .maybeSingle(),
+      supabase
+        .from("finance_accounts")
+        .select("id, name, scope")
+        .eq("user_id", userId)
+        .eq("status", "active")
+        .order("created_at"),
+      supabase
+        .from("transaction_categories")
+        .select("id, name")
+        .eq("user_id", userId)
+        .neq("direction", "income")
+        .order("sort_order"),
+      supabase
+        .from("income_sources")
+        .select("id, name")
+        .eq("user_id", userId)
+        .neq("status", "archived")
+        .order("sort_order"),
     ]);
+    setMoneyAccounts(moneyAccRes.error ? [] : (moneyAccRes.data ?? []));
+    setMoneyCategories(moneyCatRes.error ? [] : (moneyCatRes.data ?? []));
+    setMoneySources(moneySrcRes.error ? [] : (moneySrcRes.data ?? []));
     setTasks(tasksRes.data ?? []);
     const names = new Map((accountsRes.data ?? []).map((account) => [account.id, account.name as string]));
     setProspects(
@@ -567,6 +594,26 @@ export default function Capture({
                 Enregistrer · +{BOOST_RULES.commercialActionPoints} pts
               </button>
             </form>
+          ) : mode === "expense" || mode === "income" ? (
+            moneyAccounts.length === 0 ? (
+              <p className="mono text-[12px] text-[#8f8f89]">Ouvre d&apos;abord le Trésor une fois pour créer tes comptes.</p>
+            ) : (
+              <TransactionForm
+                key={mode}
+                workspaceId={workspaceId}
+                userId={userId}
+                accounts={moneyAccounts}
+                categories={moneyCategories}
+                sources={moneySources}
+                initialType={mode}
+                allowTransfer={false}
+                source="capture"
+                onSaved={(text) => {
+                  setSuccess({ text, points: 0 });
+                  router.refresh();
+                }}
+              />
+            )
           ) : (
             <div className="space-y-5">
               {session ? (
