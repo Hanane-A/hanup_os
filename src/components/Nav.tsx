@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
+import Capture from "@/components/capture/Capture";
 
 type Item = { href: string; label: string; soon?: string };
 type Group = { label: string; items: Item[] };
@@ -53,12 +54,11 @@ const groups: Group[] = [
 
 const live = groups.flatMap((group) => group.items).filter((item) => !item.soon);
 
-const tabs: Item[] = [
+const leftTabs: Item[] = [
   { href: "/", label: "Cockpit" },
   { href: "/planning", label: "Planning" },
-  { href: "/bilan", label: "Bilan" },
-  { href: "/crm", label: "CRM" },
 ];
+const rightTabs: Item[] = [{ href: "/crm", label: "CRM" }];
 
 function TabIcon({ href }: { href: string }) {
   const common = {
@@ -92,10 +92,20 @@ function TabIcon({ href }: { href: string }) {
   );
 }
 
-export default function Nav({ workspaceName }: { workspaceName: string | null }) {
+export default function Nav({
+  workspaceName,
+  workspaceId,
+  userId,
+}: {
+  workspaceName: string | null;
+  workspaceId: string | null;
+  userId: string | null;
+}) {
   const pathname = usePathname();
   const router = useRouter();
   const [menuOpen, setMenuOpen] = useState(false);
+  const [captureOpen, setCaptureOpen] = useState(false);
+  const canCapture = Boolean(workspaceId && userId);
 
   if (pathname.startsWith("/login") || pathname.startsWith("/onboarding") || pathname.startsWith("/invitation")) {
     return null;
@@ -175,6 +185,17 @@ export default function Nav({ workspaceName }: { workspaceName: string | null })
             {workspaceName && <div className="mono mt-0.5 text-[11px] text-[#8f8f89]">{workspaceName}</div>}
           </div>
         </div>
+        {canCapture && (
+          <div className="px-3">
+            <button
+              type="button"
+              onClick={() => setCaptureOpen(true)}
+              className="mono flex min-h-[44px] w-full items-center justify-center rounded bg-[#00d678] text-[13px] font-bold text-[#04140b] hover:brightness-110"
+            >
+              + Capturer
+            </button>
+          </div>
+        )}
         <div className="flex-1 overflow-y-auto px-2 py-4">{list}</div>
         <button
           onClick={signOut}
@@ -191,7 +212,31 @@ export default function Nav({ workspaceName }: { workspaceName: string | null })
         style={{ paddingBottom: "env(safe-area-inset-bottom)" }}
       >
         <div className="flex items-stretch justify-around px-1 pt-2 pb-2">
-          {tabs.map((tab) => (
+          {leftTabs.map((tab) => (
+            <Link
+              key={tab.href}
+              href={tab.href}
+              aria-current={active(tab.href) ? "page" : undefined}
+              className={
+                "mono flex min-h-[44px] min-w-[60px] flex-col items-center gap-1 text-[10.5px] " +
+                (active(tab.href) ? "text-[#00d678]" : "text-[#8f8f89]")
+              }
+            >
+              <TabIcon href={tab.href} />
+              {tab.label}
+            </Link>
+          ))}
+          {canCapture && (
+            <button
+              type="button"
+              onClick={() => setCaptureOpen(true)}
+              aria-label="Capturer"
+              className="mono -mt-6 grid h-14 w-14 place-items-center rounded-full border-4 border-[#09090a] bg-[#00d678] text-3xl font-bold leading-none text-[#04140b]"
+            >
+              +
+            </button>
+          )}
+          {rightTabs.map((tab) => (
             <Link
               key={tab.href}
               href={tab.href}
@@ -243,6 +288,14 @@ export default function Nav({ workspaceName }: { workspaceName: string | null })
             Se déconnecter
           </button>
         </div>
+      )}
+      {canCapture && (
+        <Capture
+          workspaceId={workspaceId!}
+          userId={userId!}
+          open={captureOpen}
+          onClose={() => setCaptureOpen(false)}
+        />
       )}
     </>
   );

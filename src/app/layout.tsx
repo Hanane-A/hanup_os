@@ -44,20 +44,22 @@ export default async function RootLayout({
   } = await supabase.auth.getUser();
 
   let workspaceName: string | null = null;
+  let workspaceId: string | null = null;
   if (user) {
     const { data } = await supabase
       .from("workspaces")
-      .select("name")
+      .select("id, name")
       .limit(1)
       .maybeSingle();
     workspaceName = data?.name ?? null;
+    workspaceId = data?.id ?? null;
   }
 
   return (
     <html lang="fr" className={sans.variable + " " + mono.variable}>
       <body className={sans.className + " min-h-screen antialiased"}>
         <div className="md:flex md:min-h-screen">
-          <Nav workspaceName={workspaceName} />
+          <Nav workspaceName={workspaceName} workspaceId={workspaceId} userId={user?.id ?? null} />
           <main className="min-w-0 flex-1 px-4 py-6 pb-32 md:px-8 md:py-8">{children}</main>
         </div>
       </body>

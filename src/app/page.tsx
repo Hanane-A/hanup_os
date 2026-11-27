@@ -199,7 +199,7 @@ export default async function Cockpit() {
   const period = periodFrom("week", today, tz);
   const mrr = revenueKpis(subscriptions, [], period).mrrCents;
   const products = productsRes.data ?? [];
-  const openStages = new Set(["won", "lost"]);
+  const closedStages = new Set(["gagne", "perdu"]);
   const opportunities = opportunitiesRes.data ?? [];
 
   // ---------- Aujourd'hui : blocs du planning ----------
@@ -498,7 +498,7 @@ export default async function Cockpit() {
                 period
               ).mrrCents;
               const pipeline = opportunities.filter(
-                (item) => item.product_id === product.id && !openStages.has(item.stage)
+                (item) => item.product_id === product.id && !closedStages.has(item.stage)
               ).length;
               return (
                 <div key={product.id} className="contents">
