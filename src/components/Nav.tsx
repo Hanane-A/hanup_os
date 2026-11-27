@@ -17,7 +17,7 @@ const groups: Group[] = [
       { href: "/", label: "Cockpit" },
       { href: "/performance", label: "Performance" },
       { href: "/objectifs", label: "Objectifs" },
-      { href: "#strategies", label: "Stratégies", soon: "P3" },
+      { href: "/strategies", label: "Stratégies" },
     ],
   },
   {

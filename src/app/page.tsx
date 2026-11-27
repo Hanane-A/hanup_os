@@ -25,6 +25,8 @@ import { loadFinance } from "@/lib/finance/load";
 import { cashPosition, monthTotals } from "@/lib/finance/money";
 import { incomeBySource, runwayMonths } from "@/lib/finance/revenue";
 import { forecast } from "@/lib/finance/forecast";
+import { loadExperiments, loadMetricData } from "@/lib/strategy/load";
+import { computeMetric, evaluate, formatMetricValue } from "@/lib/strategy/metrics";
 
 const HISTORY_DAYS = 90;
 const STRIP_DAYS = 14;
@@ -142,6 +144,20 @@ export default async function Cockpit() {
   const activityIncome = [...incomeBySource(finance.transactions, today.slice(0, 7)).entries()]
     .filter(([id]) => id !== null && activitySourceIds.has(id))
     .reduce((sum, [, cents]) => sum + cents, 0);
+
+  // Expériences actives (phase 3)
+  const experimentsData = await loadExperiments(ctx);
+  const activeExperiments = experimentsData.experiments.filter((e) => e.status === "active");
+  const experimentFrom = activeExperiments.reduce((min, e) => (e.startDate < min ? e.startDate : min), today);
+  const experimentMetricData = activeExperiments.length ? await loadMetricData(ctx, experimentFrom, today) : null;
+  const experimentCards = activeExperiments.map((e) => {
+    const end = e.endDate < today ? e.endDate : today;
+    const manual = (experimentsData.checkins.get(e.id) ?? [])
+      .filter((c) => c.value !== null)
+      .map((c) => ({ day: c.day, value: c.value as number }));
+    const value = experimentMetricData ? computeMetric(e.metricKey, e.metricFilter, e.startDate, end, experimentMetricData, manual) : 0;
+    return { e, value, evaluation: evaluate(value, e.targetValue, e.startDate, e.endDate, today) };
+  });
 
   const tasks = tasksRes.data ?? [];
   const reviews = reviewsRes.data ?? [];
@@ -397,6 +413,46 @@ export default async function Cockpit() {
           </div>
         </div>
       </section>
+
+      {/* Expériences */}
+      {experimentsData.ready && (
+        <section className="panel p-4">
+          <div className="flex items-center justify-between">
+            <h2 className="label">Expériences · {activeExperiments.length} / 3</h2>
+            <Link href="/strategies" className="mono text-[12px] text-[#00d678]">Stratégies →</Link>
+          </div>
+          {experimentCards.length === 0 ? (
+            <p className="mono mt-2 text-[12px] text-[#8f8f89]">Aucune démarche testée en ce moment. Lance une expérience pour savoir ce qui marche.</p>
+          ) : (
+            <div className="mt-3 grid gap-3 md:grid-cols-3">
+              {experimentCards.map(({ e, value, evaluation }) => {
+                const color =
+                  evaluation.state === "due"
+                    ? "#ffb020"
+                    : evaluation.state === "behind"
+                      ? "#ff5a5f"
+                      : "#00d678";
+                return (
+                  <Link key={e.id} href="/strategies" className="block rounded border border-[#1c1c1f] p-3 hover:border-[#2c2c30]">
+                    <div className="flex justify-between gap-2 text-[13px]">
+                      <span className="truncate">{e.title}</span>
+                      <span className="mono shrink-0 text-[11px]" style={{ color }}>
+                        {evaluation.state === "due" ? "VERDICT" : evaluation.daysLeft >= 0 ? "J−" + evaluation.daysLeft : ""}
+                      </span>
+                    </div>
+                    <div className="mono mt-1 text-[12px] text-[#b5b5ae]">
+                      {formatMetricValue(e.metricKey, value)} / {formatMetricValue(e.metricKey, e.targetValue)}
+                    </div>
+                    <div className="mt-2 h-1 rounded-sm bg-[#232326]">
+                      <div className="h-1 rounded-sm" style={{ width: Math.min(100, Math.round(evaluation.progress * 100)) + "%", background: color }} />
+                    </div>
+                  </Link>
+                );
+              })}
+            </div>
+          )}
+        </section>
+      )}
 
       {/* Indicateurs de la semaine */}
       <section
